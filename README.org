@@ -1,5 +1,4 @@
 #+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-{{{disable-search}}}
 
 * Semaine 1 - Présentation générale et mise en place
 
@@ -114,11 +113,13 @@ apt update && apt full-upgrade && apt install tree less rsync emacs
 
 * Finalité
 
+** Connection par alias
+
 Pour se connecter, on crée des alias dans son bash/zsh/fishrc :
 
 #+begin_src sh
   alias virt='ssh -i ~/.ssh/matrix prenom.nom.etu@dattier.iutinfo.fr'
-  alias vm='ssh -i ~/.ssh/matrix -J prenom.nom.etu@dattier.iutinfo.fr user@10.42.143.1'
+  alias vm='ssh -i ~/.ssh/matrix -J prenom.nom.etu@dattier.iutinfo.fr user@ip'
 #+end_src
 
 De cette manière, taper vm depuis sa machine personnelle nous
@@ -127,4 +128,29 @@ connecte à la VM directement.
 En réalité, l'utilisation de [[https://www.gnu.org/software/tramp/][TRAMP]] nous facilite la tâche, ces alias
 sont presque inutiles quand on utilise des outils performants.
 
+** Connection via [[https://www.gnu.org/software/tramp/][TRAMP]]
+
+Pour se connecter via TRAMP, il faut exécuter la commande ~find-file~,
+puis insérer ceci dans le minibuffer :
+
+#+begin_src sh
+  /sudo:root@ip:
+#+end_src
+
+Note : l'utilisateur sur lequel on se connecte en SSH (en l'occurence,
+user) doit avoir des permissions root.
+
+#+begin_src sh
+  # usermod -aG sudo user
+#+end_src
+
+* Semaine 2 - Fin de configuration et mise en place d’un premier service
+
+** Première étape : changer le nom de la machine
+
+Éditer le fichier ~/etc/hostname~
+
+#+begin_src sh
+  echo matrix > /etc/hostname
+#+end_src
 
