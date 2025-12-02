@@ -146,11 +146,47 @@ user) doit avoir des permissions root.
 
 * Semaine 2 - Fin de configuration et mise en place d’un premier service
 
-** Première étape : changer le nom de la machine
+** Dernières configurations sur la machine
 
-Éditer le fichier ~/etc/hostname~
+Éditer le fichier ~/etc/hostname~, cela permet de changer le prompt.
 
 #+begin_src sh
-  echo matrix > /etc/hostname
+  # echo matrix > /etc/hostname
 #+end_src
+
+Ensuite il faut modifier le fichier ~/etc/hosts~, qui associe l'adresse
+IP au nom d'hôte. Il faut modifier la *deuxième ligne* du fichier
+
+#+begin_src
+  127.0.0.1 matrix
+#+end_src
+
+La configuration sudo pour user a été effectuée précédemment.
+
+** Installation et configuration basique d'un serveur de base de données
+
+*** Installer postgresql
+
+Sans surprise, pour installer postgresql :
+
+#+begin_src sh
+  apt install postgresql
+#+end_src
+
+*** Démarrer le service avec systemd
+
+#+begin_src sh
+  systemctl enable --now postgresql
+#+end_src
+
+*** Créer un utilisateur matrix
+
+Après avoir lu le ~man createuser~ et le ~man sudo~, on peut entrer la
+commande :
+
+#+begin_src sh
+  $ sudo -u postgresql createuser --pwprompt matrix
+#+end_src
+
+Afin de créer un user matrix dans postgresql.
 
