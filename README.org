@@ -1,0 +1,130 @@
+#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
+{{{disable-search}}}
+
+* Semaine 1 - Présentation générale et mise en place
+
+** Connection au serveur
+
+*** Méthode 1 : sans clé SSH
+
+/!\ Selon la machine utilisée, la commande varie
+
+Sur les machines de l'IUT :
+
+#+begin_src sh
+  $ ssh -X dattier.iutinfo.fr
+#+end_src
+
+Sur une machine personnelle, connectée à eduroam :
+
+#+begin_src sh
+  $ ssh -X user@dattier.iutinfo.fr
+#+end_src
+
+*Note importante :* on se connecte avec le paramètre ~-X~ pour avoir accès au
+serveur X11, ça s'avérera utile par la suite.
+
+*** Méthode 2 : avec clé SSH
+
+**** Création de la clé SSH
+
+#+begin_src sh
+  $ cd .ssh
+  $ ssh-keygen
+  Generating public/private ed25519 key pair.
+  Enter file in which to save the key (/home/user/.ssh/id_ed25519): matrix
+  Enter passphrase for "matrix" (empty for no passphrase):
+  Enter same passphrase again:
+  Your identification has been saved in matrix
+  Your public key has been saved in matrix.pub
+  The key fingerprint is:
+  FUN256:X5iBy+4JkkhF84gQp64sm1FWvrMLyx9RrtqAsXCCTap user@machine
+  The key's randomart image is:
+  +--[ED25519 256]--+
+  |            o+.  |
+  |           o .o..|
+  |          . o o..|
+  |           = = . |
+  |        So* + =  |
+  |        BB=o o +E|
+  |      ..o@ooo + .|
+  |     . +=.+= .   |
+  |     .===+o.o    |
+  +----[SHA256]-----+
+#+end_src
+
+**** Mise en place de la clé SSH
+
+Après avoir lu le ~man ssh-copy-id~, on peut sereinement copier sa clé
+via la commande
+
+#+begin_src sh
+  $ ssh-copy-id -i matrix prenom.nom.etu@tp.iutinfo.fr
+#+end_src
+
+Puis, pour se connecter :
+
+#+begin_src sh
+  $ ssh -i ~/.ssh/matrix evan.delepine-gengembre.etu@tp.iutinfo.fr
+#+end_src
+
+
+** Paramétrage de la VM
+
+*** Création de la VM
+Ensuite, on crée et démarre notre machine virtuelle :
+
+#+begin_src sh
+  $ vmiut create matrix
+  $ vmiut start matrix
+#+end_src
+
+On se connecte à la machine virtuelle :
+
+#+begin_example
+vmiut console matrix
+#+end_example
+
+*** Configuration du réseau
+
+On édite le fichier =/etc/network/interfaces= pour définir l'adresse IP
+correspondante (se référer au ~man interfaces~) :
+
+#+begin_src sh
+ifdown enp0s3
+
+iface enp0s3 inet static
+    pre-up /usr/bin/sleep 5
+    address 10.42.143.1/16
+    gateway 10.42.0.1
+
+ifup enp0s3
+
+ip route
+#+end_src
+
+*** Gestion des paquets
+
+Ensuite, on ajoute les paquets nécessaires : tree, less, rsync
+et un éditeur de texte adapté :
+
+#+begin_src sh
+apt update && apt full-upgrade && apt install tree less rsync emacs
+#+end_src
+
+* Finalité
+
+Pour se connecter, on crée des alias dans son bash/zsh/fishrc :
+
+#+begin_src sh
+  alias virt='ssh -i ~/.ssh/matrix prenom.nom.etu@dattier.iutinfo.fr'
+  alias vm='ssh -i ~/.ssh/matrix -J prenom.nom.etu@dattier.iutinfo.fr user@10.42.143.1'
+#+end_src
+
+De cette manière, taper vm depuis sa machine personnelle nous
+connecte à la VM directement.
+
+En réalité, l'utilisation de [[https://www.gnu.org/software/tramp/][TRAMP]] nous facilite la tâche, ces alias
+sont presque inutiles quand on utilise des outils performants.
+
+
