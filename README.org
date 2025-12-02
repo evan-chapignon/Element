@@ -179,14 +179,15 @@ Sans surprise, pour installer postgresql :
   systemctl enable --now postgresql
 #+end_src
 
-*** Créer un utilisateur matrix
+*** Créer un utilisateur et une base de données matrix
 
-Après avoir lu le ~man createuser~ et le ~man sudo~, on peut entrer la
-commande :
+Après avoir lu le ~man sudo~, le ~man createuser~ et le ~man createdb~, on peut entrer les
+commandes :
 
 #+begin_src sh
   $ sudo -u postgresql createuser --pwprompt matrix
+  $ sudo -u postgres createdb --owner=matrix matrix
 #+end_src
 
-Afin de créer un user matrix dans postgresql.
-
+Afin de créer un user matrix dans postgresql ainsi qu'une base du même
+nom.
