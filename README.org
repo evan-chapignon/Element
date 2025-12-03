@@ -157,7 +157,9 @@ user) doit avoir des permissions root.
 
 * Semaine 2 - Fin de configuration et mise en place d’un premier service
 
-** Dernières configurations sur la machine
+*** Dernières configurations sur la machine
+
+** Changer le nom de la machine
 
 Éditer le fichier ~/etc/hostname~, cela permet de changer le prompt.
 
@@ -174,9 +176,9 @@ IP au nom d'hôte. Il faut modifier la *deuxième ligne* du fichier
 
 La configuration sudo pour user a été effectuée précédemment.
 
-** Installation et configuration basique d'un serveur de base de données
+*** Installation et configuration basique d'un serveur de base de données
 
-*** Installer postgresql
+** Installer postgresql
 
 Sans surprise, pour installer postgresql :
 
@@ -184,13 +186,13 @@ Sans surprise, pour installer postgresql :
   apt install postgresql
 #+end_src
 
-*** Démarrer le service avec systemd
+** Démarrer le service avec systemd
 
 #+begin_src sh
   systemctl enable --now postgresql
 #+end_src
 
-*** Créer un utilisateur et une base de données matrix
+** Créer un utilisateur et une base de données matrix
 
 Après avoir lu le ~man sudo~, le ~man createuser~ et le ~man createdb~, on peut entrer les
 commandes :
@@ -202,3 +204,6 @@ commandes :
 
 Afin de créer un user matrix dans postgresql ainsi qu'une base du même
 nom.
+
+** Q5
+
