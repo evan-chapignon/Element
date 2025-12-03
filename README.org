@@ -1,5 +1,3 @@
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-
 * Semaine 1 - Présentation générale et mise en place
 
 ** Connection au serveur
@@ -58,15 +56,28 @@ Après avoir lu le ~man ssh-copy-id~, on peut sereinement copier sa clé
 via la commande
 
 #+begin_src sh
-  $ ssh-copy-id -i matrix prenom.nom.etu@tp.iutinfo.fr
+  $ ssh-copy-id -i matrix prenom.nom.etu@dattier.iutinfo.fr
 #+end_src
 
 Puis, pour se connecter :
 
 #+begin_src sh
-  $ ssh -i ~/.ssh/matrix evan.delepine-gengembre.etu@tp.iutinfo.fr
+  $ ssh -i ~/.ssh/matrix evan.delepine-gengembre.etu@dattier.iutinfo.fr
 #+end_src
 
+**** Erreurs potentielles
+
+Si jamais vous avez beaucoup de clé ssh il se peut que vous rencontriez cette erreur l'ors de la commande ssh-copy-id :
+
+#+begin_src sh
+  Too many authentication failures
+#+end_src
+
+Pour corriger ceci utiliser cette commande :
+
+#+begin_src  sh
+  ssh-copy-id -o IdentitiesOnly=yes -o PubkeyAuthentication=no -i ~/ssh/matrix.pub prenom.nom.etu@dattier.iutinfo.fr
+#+end_src
 
 ** Paramétrage de la VM
 
