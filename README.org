@@ -242,7 +242,36 @@ Pour rendre ce service accessible, il faut créer un tunnel SSH entre la machine
 
 *** Mise en place du tunnel SSH
 
-Après lecture du manuel ~man ssh ~, on peut utilisr l'option ~-L~:
+Après lecture du manuel ~man ssh ~, on peut utiliser l'option ~-L~:
 
 #+begin_src sh
-ssh -J prenom.nom.etu@dattier.iutinfo.fr -L
+ssh -J prenom.nom.etu@dattier.iutinfo.fr -L 8080:10.42.143.1:80 user@ip-vm
+#+end_src
+
+Ainsi, accéder à :
+
+#+begin_example
+http://machine-physique.iutinfo.fr:9090
+#+end_example
+
+redirige vers nginx dans la VM.
+
+*** Configuration dans ~/.ssh/config
+
+Pour éviter d'avoir à taper l'option ~-L~à chaque fois :
+
+#+begin_src
+Host vm-matrix
+HostName ip-vm
+User user
+ProxyJump prenom.nom.etu@dattier.iutinfo.fr
+LocalForward 9090 10.42.143.1:80
+#end_src
+
+Cette commande suffira alors :
+
+#+begin_src sh
+ssh vm-matrix
+#+end_src
+
+** Installation de Synapse
