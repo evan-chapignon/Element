@@ -157,9 +157,9 @@ user) doit avoir des permissions root.
 
 * Semaine 2 - Fin de configuration et mise en place d’un premier service
 
-*** Dernières configurations sur la machine
+** Dernières configurations sur la machine
 
-** Changer le nom de la machine
+*** Changer le nom de la machine
 
 Éditer le fichier ~/etc/hostname~, cela permet de changer le prompt.
 
@@ -176,9 +176,9 @@ IP au nom d'hôte. Il faut modifier la *deuxième ligne* du fichier
 
 La configuration sudo pour user a été effectuée précédemment.
 
-*** Installation et configuration basique d'un serveur de base de données
+** Installation et configuration basique d'un serveur de base de données
 
-** Installer postgresql
+*** Installer postgresql
 
 Sans surprise, pour installer postgresql :
 
@@ -186,13 +186,13 @@ Sans surprise, pour installer postgresql :
   apt install postgresql
 #+end_src
 
-** Démarrer le service avec systemd
+*** Démarrer le service avec systemd
 
 #+begin_src sh
   systemctl enable --now postgresql
 #+end_src
 
-** Créer un utilisateur et une base de données matrix
+*** Créer un utilisateur et une base de données matrix
 
 Après avoir lu le ~man sudo~, le ~man createuser~ et le ~man createdb~, on peut entrer les
 commandes :
@@ -205,5 +205,44 @@ commandes :
 Afin de créer un user matrix dans postgresql ainsi qu'une base du même
 nom.
 
-** Q5
+*** Q5
 
+* Semaine 3 - Installation et configuration de Synapse
+
+** Accès à un service HTTP sur la VM
+
+*** Installer un serveur HTTP nginx
+
+Pour installer le seveur HTTP nginx dans la VM :
+#+begin_src sh
+apt install nginx
+#+end_src
+
+On vérifie ensuite que le service est bien démarré :
+
+#+begin_src sh
+systemctl status nginx
+#+end_src
+
+*** Installer curl et tester nginx depuis la VM
+
+#+begin_src sh
+apt install curl
+curl http://localhost
+#+end_src
+
+On voit que nginx répond avec la page par défaut; cela confirme que le service fonctionne correctement dans la VM.
+
+** Accès au service depuis la machine physique
+
+*** Pourquoi l'accès direct est impossible?
+
+L'accès réseau de la VM n'est accessible que depuis la machine physique. Ainsi, un service exécuté dans la Vm n'écoute pas directement sur l'interface réseau de la machine physique, donc celui-ci n'est pas accessible depuis les autres machines de l'IUT.
+Pour rendre ce service accessible, il faut créer un tunnel SSH entre la machine physique et la VM.
+
+*** Mise en place du tunnel SSH
+
+Après lecture du manuel ~man ssh ~, on peut utilisr l'option ~-L~:
+
+#+begin_src sh
+ssh -J prenom.nom.etu@dattier.iutinfo.fr -L
