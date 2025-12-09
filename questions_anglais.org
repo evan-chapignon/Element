@@ -1,0 +1,36 @@
+*SAé 3.03 -- Teacher's Q&A*
+
+1. What is Matrix?
+
+2. Why can we say that Matrix is a federated protocol?
+
+3. What is a Matrix homeserver?
+
+4. What is a Matrix client?
+
+5. What clients are available?
+
+6. How to get an account and get started?
+
+7. Where do my conversations get stored?
+
+8. What does End-to-End (E2E) encryption mean?
+
+9. What are the main differences between Matrix and WhatsApp?
+
+10. What is an /HTTP Reverse Proxy ?/ Give some use cases of this kind
+    of service.
+
+11. Briefly explain what an /SSH Key Pair/ is and describe the procedure
+    for creating one and using it to log on a server.
+
+12. Mention several implementations of the Matrix specification on the
+    server side. What technology bricks are used in each case?
+
+13. Mention other services based on the federation principle
+
+14. What is an /Identity Server ?/
+
+15. Why can it be a good idea to use several machines (virtual or
+    physical) to host the various components of the Synapse server
+    installation?
