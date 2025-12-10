@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SAÉ B - Déploiement d’une application</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">
+
+h1
+{
+font-size: 1.5em;
+font-weight: bold;
+border-bottom: 1px solid #aaa;
+}
+h2
+{
+color: #333;
+font-size: 1.25em;
+margin-bottom: 1em;
+border-bottom: 1px dotted #aaa;
+}
+h3
+{
+color: #666;
+font-size: 105%;
+}
+@media screen
+{
+*
+{
+background: white;
+color: #2e2e2e;
+font-size: 12pt;
+}
+body
+{
+color: #2e2e2e;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", "Free Sans", clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+width: 70%;
+margin: 2em auto 2em auto;
+padding: 0 2em 0 2em;
+border: 1px solid #e5e5e5;
+border-radius: 4px;
+line-height: 1.5;
+text-align: left;
+letter-spacing: .03rem;
+word-spacing: .1rem;
+text-align: justify;
+}
+a,
+a:link,
+a:visited,
+a:active {
+color: blue;
+text-decoration: none;
+}
+a:hover
+{
+text-decoration: none;
+text-shadow: 1px 1px 2px #ccf;
+}
+code, kbd, pre, samp
+{
+color:#c0341d;
+background-color:#fcedea;
+font-family:"Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace;
+font-size:1em;
+padding: 1px 3px;
+border-radius: 2px;
+}
+code
+{
+white-space: pre-wrap;
+word-break:keep-all;
+}
+pre
+{
+display: block;
+color:#2e2e2e;
+background-color:#fafafa;
+padding: 10px;
+border: 1px solid #e5e5e5;
+border-radius:3px;
+overflow: auto;
+word-break:break-all;
+word-wrap:break-word;
+}
+pre code
+{
+color: inherit;
+background-color:transparent;
+font-size: inherit;
+padding: 0;
+border-radius:0;
+white-space: pre-wrap;
+}
+table a code
+{
+position: relative;
+top:-2px;
+margin-right:3px;
+}
+ul
+{
+padding-left: 2em;
+}
+li p
+{
+margin: 0.3em;
+}
+ul li
+{
+list-style-type: disc;
+}
+blockquote
+{
+border-left: 5px solid red;
+padding-left: 20px;
+}
+}
+@media print
+{
+body
+{
+background: white;
+color: black;
+margin: 0;
+padding: 0;
+font-family: Verdana, Arial, Helvetica, sans-serif;
+font-size: 8pt;
+}
+h1
+{
+clear: both;
+}
+ul
+{
+padding-left: 2em;
+}
+pre
+{
+padding-left: 2em;
+border-left: 1.5px solid black;
+margin-left: 3em;
+}
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SAÉ B - Déploiement d’une application</h1>
+<p class="subtitle">Semaine 2 - Fin de configuration et mise en place
+d’un premier service</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#dernière-configurations-sur-la-vm" id="toc-dernière-configurations-sur-la-vm"><span class="toc-section-number">1</span> Dernière configurations sur la
+VM</a>
+<ul>
+<li><a href="#changement-du-nom-de-machine" id="toc-changement-du-nom-de-machine"><span class="toc-section-number">1.1</span> Changement du nom de
+machine</a></li>
+<li><a href="#installation-et-configuration-de-la-commande-sudo" id="toc-installation-et-configuration-de-la-commande-sudo"><span class="toc-section-number">1.2</span> Installation et configuration de
+la commande <code>sudo</code></a></li>
+</ul></li>
+<li><a href="#installation-et-configuration-basique-dun-serveur-de-base-de-données" id="toc-installation-et-configuration-basique-dun-serveur-de-base-de-données"><span class="toc-section-number">2</span> Installation et configuration
+basique d’un serveur de base de données</a></li>
+</ul>
+</nav>
+<blockquote>
+<p>N’oubliez pas de prendre des notes en rédigeant des procédures
+détaillées sur tout ce que vous faites.</p>
+</blockquote>
+<h1 data-number="1" id="dernière-configurations-sur-la-vm"><span class="header-section-number">1</span> Dernière configurations sur la
+VM</h1>
+<h2 data-number="1.1" id="changement-du-nom-de-machine"><span class="header-section-number">1.1</span> Changement du nom de
+machine</h2>
+<blockquote>
+<p>Lire la page de manuel <code>hostname(1)</code> et changer le nom de
+la machine virtuelle de façon à ce qu’elle s’appelle
+<code>matrix</code>. Attention, il faudra que son nom soit conservé au
+redémarrage de la machine.</p>
+</blockquote>
+<p>Pour savoir si le nom de la machine est correctement changé, il
+suffit de regarder le prompt de votre utilisateur après redémarrage.</p>
+<p>Avant changement, votre prompt est:</p>
+<pre><code>user@debian:~$ </code></pre>
+<p>Après changement, votre prompt est:</p>
+<pre><code>user@matrix:~$ </code></pre>
+<p>Vous devrez également modifier le fichier <code>/etc/hosts</code>.
+Lire la page de manuel <code>hosts(5)</code> pour savoir comment faire
+et à quoi sert ce fichier.</p>
+<p>Une fois la modification effectuée, vous devriez pouvoir utiliser la
+commande suivante avec succès:</p>
+<pre><code>$ ping matrix
+PING matrix (127.0.1.1) 56(84) bytes of data.
+64 bytes from matrix (127.0.1.1): icmp_seq=1 ttl=64 time=0.158 ms
+64 bytes from matrix (127.0.1.1): icmp_seq=2 ttl=64 time=0.063 ms
+^C
+--- matrix ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1019ms
+rtt min/avg/max/mdev = 0.063/0.110/0.158/0.047 ms</code></pre>
+<h2 data-number="1.2" id="installation-et-configuration-de-la-commande-sudo"><span class="header-section-number">1.2</span> Installation et configuration
+de la commande <code>sudo</code></h2>
+<p><code>sudo</code> permet d’exécuter des commandes en tant qu’un autre
+utilisateur (en particulier <code>root</code>). À la différence de la
+commande <code>su</code>, on a pas besoin de connaître le mot de passe
+de l’utilisateur <em>destination</em> (<code>root</code>).</p>
+<p>Le principe est que l’utilisateur <code>root</code> configure
+<code>sudo</code> en donnant des droits d’accès à certains utilisateurs
+pour certaines commandes.</p>
+<blockquote>
+<p>Installer la commande <code>sudo</code> et lire la page de manuel
+<code>sudoers(5)</code>.</p>
+</blockquote>
+<blockquote>
+<p>Ensuite, observer le fichier <code>/etc/sudoers</code> et en déduire
+les opérations à faire pour que l’utilisateur <code>user</code> puisse
+utiliser <code>sudo</code> pour exécuter des commandes en tant que
+<code>root</code>.</p>
+</blockquote>
+<p>Indices:</p>
+<ol type="1">
+<li>on ne souhaite pas modifier le fichier
+<code>/etc/sudoers</code></li>
+<li>lire la page de manuel <code>adduser(8)</code> ou
+<code>usermod(8)</code></li>
+</ol>
+<h1 data-number="2" id="installation-et-configuration-basique-dun-serveur-de-base-de-données"><span class="header-section-number">2</span> Installation et configuration
+basique d’un serveur de base de données</h1>
+<p>Pour sauvegarder ses données, le logiciel <code>Synapse</code> que
+nous souhaitons mettre en production peut utiliser une base
+postgresql.</p>
+<p>C’est donc ce système de gestion de base de données que nous allons
+installer.</p>
+<blockquote>
+<ol type="1">
+<li><p>Installer postgresql</p></li>
+<li><p>S’assurer que le service est bien activé et qu’il est démarré
+(avec <code>systemctl</code>)</p></li>
+<li><p>Lire <code>createuser(1)</code> et créer un utilisateur
+<code>matrix</code>, mot de passe <code>matrix</code></p></li>
+<li><p>Lire <code>createdb(1)</code> et créer une base de données
+<code>matrix</code> dont le propriétaire est l’utilisateur
+<code>matrix</code></p></li>
+<li><p>Pour cette dernière question, assurez vous d’exécuter les
+commandes dans un shell de l’utilisateur <code>user</code>,
+<strong>pas</strong> l’utilisateur <code>postgres</code>.</p>
+<p>Lire <code>psql(1)</code> et créer une table <code>test</code> dans
+la base de donnée <code>matrix</code> en tant qu’utilisateur
+<code>matrix</code>. Le schéma de cette table n’est pas important, vous
+pouvez faire ce que vous souhaitez. Ajouter quelques lignes à cette
+table (requête <code>INSERT</code>) et effectuer quelques requêtes
+<code>SELECT</code> pour vous familiariser avec la commande
+<code>psql</code> Attention, vous devez effectuer une connexion TCP
+(option <code>-h</code>)</p></li>
+</ol>
+</blockquote>
+
+
+</body></html>

@@ -122,9 +122,9 @@ et un éditeur de texte adapté :
 apt update && apt full-upgrade && apt install tree less rsync emacs
 #+end_src
 
-* Finalité
+** Finalité
 
-** Connection par alias
+*** Connection par alias
 
 Pour se connecter, on crée des alias dans son bash/zsh/fishrc :
 
@@ -139,7 +139,7 @@ connecte à la VM directement.
 En réalité, l'utilisation de [[https://www.gnu.org/software/tramp/][TRAMP]] nous facilite la tâche, ces alias
 sont presque inutiles quand on utilise des outils performants.
 
-** Connection via [[https://www.gnu.org/software/tramp/][TRAMP]]
+*** Connection via [[https://www.gnu.org/software/tramp/][TRAMP]]
 
 Pour se connecter via TRAMP, il faut exécuter la commande ~find-file~,
 puis insérer ceci dans le minibuffer :
@@ -258,7 +258,7 @@ redirige vers nginx dans la VM.
 
 *** Configuration dans ~/.ssh/config
 
-Pour éviter d'avoir à taper l'option ~-L~à chaque fois :
+Pour éviter d'avoir à taper l'option ~-L~ à chaque fois :
 
 #+begin_src
 Host vm-matrix
@@ -266,7 +266,7 @@ HostName ip-vm
 User user
 ProxyJump prenom.nom.etu@dattier.iutinfo.fr
 LocalForward 9090 10.42.143.1:80
-#end_src
+#+end_src
 
 Cette commande suffira alors :
 
@@ -275,3 +275,4 @@ ssh vm-matrix
 #+end_src
 
 ** Installation de Synapse
+
