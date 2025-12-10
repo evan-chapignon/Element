@@ -424,6 +424,78 @@ On teste la création de nouveaux utilisateurs depuis Element.
 
 ** Element Web
 
+***  Critères de sélection pour le serveur web
+Pour ce déploiement, nous pouvons utiliser ces critères principaux :
+
+| Critère                  | Description                                      |
+|---------------------------+-------------------------------------------------|
+| Performance sur fichiers statiques | Rapidité et efficacité pour servir HTML, CSS, JS |
+| Consommation de ressources | Mémoire et CPU utilisés                          |
+| Simplicité de configuration | Facilité pour mettre en place et maintenir le site |
+| Compatibilité HTTPS        | Capacité à ajouter un certificat SSL facilement |
+| Documentation et support   | Disponibilité de guides et d’exemples           |
+
+**** Évaluation des serveurs
+| Serveur | Performance statique | Ressources | Configuration | HTTPS | Documentation |
+|---------+--------------------+------------+---------------+-------+---------------|
+| Nginx   | Excellente          | Faible     | Simple        | Facile | Très bonne    |
+| Apache  | Bonne               | Moyenne    | Plus lourde   | Facile | Très bonne    |
+
+****  Conclusion
+Nginx est recommandé pour Element Web car il est plus rapide, plus léger et simple à configurer pour un site statique.
+
+*** Installation et configuration de Nginx sur port 8080
+
+**** a) Installer Nginx
+#+BEGIN_SRC bash
+sudo apt update
+sudo apt install nginx -y
+#+END_SRC
+
+**** b) Configurer Nginx pour Element Web
+Créer un fichier de configuration, par exemple /etc/nginx/sites-available/element-web :
+
+#+BEGIN_SRC nginx
+server {
+    listen 8080;
+    server_name localhost;
+
+    root /var/www/element-web;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+#+END_SRC
+
+Activer la configuration et recharger Nginx :
+
+#+BEGIN_SRC bash
+sudo ln -s /etc/nginx/sites-available/element-web /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+#+END_SRC
+
+Placez les fichiers d’Element Web dans /var/www/element-web.
+
+*** Redirection SSH pour accès depuis la machine physique
+Pour que le serveur sur la VM soit accessible sur le port 8080 de votre machine physique, utilisez le port forwarding SSH :
+
+#+BEGIN_SRC bash
+ssh -L 8080:localhost:8080 utilisateur@IP_VM
+#+END_SRC
+
+- 8080 à gauche : port local sur votre machine physique  
+- localhost:8080 à droite : port sur la VM où Nginx écoute  
+- IP_VM : adresse IP de votre machine virtuelle  
+
+Ensuite, ouvrez votre navigateur sur http://localhost:8080 depuis la machine physique pour accéder à Element Web.
+
+
+
+** Reverse proxy pour Synapse
+
 *** Introduction et choix d’un reverse proxy
 
 Logiciels capables d’agir comme reverse proxy :
@@ -452,7 +524,9 @@ Apache est très flexible grâce à ses nombreux modules et reste une solution r
 Au regard des besoins de Synapse et d’Element Web, nous retenons Nginx comme reverse proxy.
 Il offre le meilleur compromis entre performance, stabilité, simplicité de configuration et compatibilité avec les recommandations officielles de l’écosystème Matrix. C’est la solution la plus adaptée pour un serveur Matrix en production.
 
-** Reverse proxy pour Synapse
+*** Installation d’un reverse proxy
+
+
 
 
 
