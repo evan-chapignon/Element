@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SAÉ B - Déploiement d’une application</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">
+
+h1
+{
+font-size: 1.5em;
+font-weight: bold;
+border-bottom: 1px solid #aaa;
+}
+h2
+{
+color: #333;
+font-size: 1.25em;
+margin-bottom: 1em;
+border-bottom: 1px dotted #aaa;
+}
+h3
+{
+color: #666;
+font-size: 105%;
+}
+@media screen
+{
+*
+{
+background: white;
+color: #2e2e2e;
+font-size: 12pt;
+}
+body
+{
+color: #2e2e2e;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", "Free Sans", clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+width: 70%;
+margin: 2em auto 2em auto;
+padding: 0 2em 0 2em;
+border: 1px solid #e5e5e5;
+border-radius: 4px;
+line-height: 1.5;
+text-align: left;
+letter-spacing: .03rem;
+word-spacing: .1rem;
+text-align: justify;
+}
+a,
+a:link,
+a:visited,
+a:active {
+color: blue;
+text-decoration: none;
+}
+a:hover
+{
+text-decoration: none;
+text-shadow: 1px 1px 2px #ccf;
+}
+code, kbd, pre, samp
+{
+color:#c0341d;
+background-color:#fcedea;
+font-family:"Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace;
+font-size:1em;
+padding: 1px 3px;
+border-radius: 2px;
+}
+code
+{
+white-space: pre-wrap;
+word-break:keep-all;
+}
+pre
+{
+display: block;
+color:#2e2e2e;
+background-color:#fafafa;
+padding: 10px;
+border: 1px solid #e5e5e5;
+border-radius:3px;
+overflow: auto;
+word-break:break-all;
+word-wrap:break-word;
+}
+pre code
+{
+color: inherit;
+background-color:transparent;
+font-size: inherit;
+padding: 0;
+border-radius:0;
+white-space: pre-wrap;
+}
+table a code
+{
+position: relative;
+top:-2px;
+margin-right:3px;
+}
+ul
+{
+padding-left: 2em;
+}
+li p
+{
+margin: 0.3em;
+}
+ul li
+{
+list-style-type: disc;
+}
+blockquote
+{
+border-left: 5px solid red;
+padding-left: 20px;
+}
+}
+@media print
+{
+body
+{
+background: white;
+color: black;
+margin: 0;
+padding: 0;
+font-family: Verdana, Arial, Helvetica, sans-serif;
+font-size: 8pt;
+}
+h1
+{
+clear: both;
+}
+ul
+{
+padding-left: 2em;
+}
+pre
+{
+padding-left: 2em;
+border-left: 1.5px solid black;
+margin-left: 3em;
+}
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SAÉ B - Déploiement d’une application</h1>
+<p class="subtitle">Semaine 1 - Présentation générale et mise en
+place</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#scénario" id="toc-scénario"><span class="toc-section-number">1</span> Scénario</a>
+<ul>
+<li><a href="#matrix" id="toc-matrix"><span class="toc-section-number">1.1</span> Matrix</a></li>
+<li><a href="#implémentation-de-référence" id="toc-implémentation-de-référence"><span class="toc-section-number">1.2</span> Implémentation de
+référence</a></li>
+</ul></li>
+<li><a href="#consigne-importante" id="toc-consigne-importante"><span class="toc-section-number">2</span> Consigne importante</a></li>
+<li><a href="#un-peu-de-vocabulaire-et-de-convention" id="toc-un-peu-de-vocabulaire-et-de-convention"><span class="toc-section-number">3</span> Un peu de vocabulaire et de
+convention</a></li>
+<li><a href="#connexion-à-distance" id="toc-connexion-à-distance"><span class="toc-section-number">4</span> Connexion à distance</a>
+<ul>
+<li><a href="#première-connexion-à-la-machine-de-virtualisation" id="toc-première-connexion-à-la-machine-de-virtualisation"><span class="toc-section-number">4.1</span> Première connexion à la machine de
+virtualisation</a></li>
+<li><a href="#faciliter-la-connexion" id="toc-faciliter-la-connexion"><span class="toc-section-number">4.2</span> Faciliter la connexion</a>
+<ul>
+<li><a href="#un-peu-de-théorie-mais-vraiment-un-peu" id="toc-un-peu-de-théorie-mais-vraiment-un-peu"><span class="toc-section-number">4.2.1</span> Un peu de théorie (mais vraiment
+un peu)</a></li>
+<li><a href="#mise-en-pratique" id="toc-mise-en-pratique"><span class="toc-section-number">4.2.2</span> Mise en pratique</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#créer-et-gérer-des-machines-virtuelles" id="toc-créer-et-gérer-des-machines-virtuelles"><span class="toc-section-number">5</span> Créer et gérer des machines
+virtuelles</a>
+<ul>
+<li><a href="#création-dune-machine-virtuelle" id="toc-création-dune-machine-virtuelle"><span class="toc-section-number">5.1</span> Création d’une machine
+virtuelle</a></li>
+<li><a href="#démarrage-de-la-machine-virtuelle" id="toc-démarrage-de-la-machine-virtuelle"><span class="toc-section-number">5.2</span> Démarrage de la machine
+virtuelle</a></li>
+<li><a href="#arrêt-et-suppression-de-la-machine-virtuelle" id="toc-arrêt-et-suppression-de-la-machine-virtuelle"><span class="toc-section-number">5.3</span> Arrêt et suppression de la machine
+virtuelle</a></li>
+<li><a href="#obtenir-des-informations-sur-la-machine-virtuelle" id="toc-obtenir-des-informations-sur-la-machine-virtuelle"><span class="toc-section-number">5.4</span> Obtenir des informations sur la
+machine virtuelle</a></li>
+<li><a href="#quelques-informations-sur-le-réseau-et-la-vm" id="toc-quelques-informations-sur-le-réseau-et-la-vm"><span class="toc-section-number">5.5</span> Quelques informations sur le
+réseau et la VM</a></li>
+<li><a href="#utilisation-de-la-machine-virtuelle" id="toc-utilisation-de-la-machine-virtuelle"><span class="toc-section-number">5.6</span> Utilisation de la machine
+virtuelle</a>
+<ul>
+<li><a href="#console-virtuelle" id="toc-console-virtuelle"><span class="toc-section-number">5.6.1</span> Console virtuelle</a></li>
+<li><a href="#connexion-ssh" id="toc-connexion-ssh"><span class="toc-section-number">5.6.2</span> Connexion SSH</a></li>
+<li><a href="#changement-de-la-configuration-réseau" id="toc-changement-de-la-configuration-réseau"><span class="toc-section-number">5.6.3</span> Changement de la configuration
+réseau</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#configurer-et-mettre-à-jour-la-machine-virtuelle" id="toc-configurer-et-mettre-à-jour-la-machine-virtuelle"><span class="toc-section-number">6</span> Configurer et mettre à jour la
+machine virtuelle</a>
+<ul>
+<li><a href="#connexion-root-et-ssh" id="toc-connexion-root-et-ssh"><span class="toc-section-number">6.1</span> Connexion <code>root</code> et
+SSH</a></li>
+<li><a href="#accès-extérieur-pour-les-vm" id="toc-accès-extérieur-pour-les-vm"><span class="toc-section-number">6.2</span> Accès extérieur pour les VM</a>
+<ul>
+<li><a href="#un-peu-de-réseau" id="toc-un-peu-de-réseau"><span class="toc-section-number">6.2.1</span> Un peu de réseau</a></li>
+</ul></li>
+<li><a href="#mise-à-jour" id="toc-mise-à-jour"><span class="toc-section-number">6.3</span> Mise à jour</a></li>
+<li><a href="#installation-doutils" id="toc-installation-doutils"><span class="toc-section-number">6.4</span> Installation d’outils</a></li>
+</ul></li>
+<li><a href="#quelques-trucs-en-plus" id="toc-quelques-trucs-en-plus"><span class="toc-section-number">7</span> Quelques trucs en plus</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="scénario"><span class="header-section-number">1</span> Scénario</h1>
+<p>Une entreprise de développement logiciel souhaite améliorer les modes
+de communication à la fois des collaborateurs entre eux, mais également
+entre les collaborateurs et les clients de l’entreprise (notamment à des
+fins de support).</p>
+<p>Pour cela, elle souhaite mettre en place un outil répondant aux
+contraintes suivantes&nbsp;:</p>
+<ul>
+<li>le mode de communication proposé doit supporter une conversation
+synchrone et asynchrone&nbsp;;</li>
+<li>une conversation peut avoir lieu entre deux personnes (communication
+1 vers 1), en petit groupe (discussion entre développeurs) ou en
+audience plus large (<em>forum</em> de discussion)&nbsp;;</li>
+<li>les communications doivent être chiffrées de bout en bout afin
+d’assurer la confidentialité des échanges&nbsp;;</li>
+<li>le service de discussion doit pouvoir être accessible en utilisant
+une application web, une application lourde ou une application
+mobile.</li>
+</ul>
+<p>Après une étude des solutions existantes, le groupe de travail chargé
+de choisir la solution à déployer vous demande de mettre en place une
+solution basée sur le standard <a href="https://matrix.org/">Matrix</a>
+qui répond à tous les critères demandés.</p>
+<h2 data-number="1.1" id="matrix"><span class="header-section-number">1.1</span> Matrix</h2>
+<p>Matrix est un projet open source qui publie un
+<strong>standard</strong> pour une communication sécurisée, distribuée
+et temps réelle.</p>
+<p>Un standard est l’ensemble des documentations de référence permettant
+à plusieurs implémentations respectant celui-ci de se comprendre. En
+d’autres termes, il peut y avoir plusieurs logiciels qui implémentent le
+même standard. Ces logiciels vont pouvoir inter-opérer car il se
+comprennent, parlent la même langue, grâce au standard.</p>
+<p>Le standard matrix défini la liste et le format de message
+permettant&nbsp;:</p>
+<ul>
+<li>à un serveur de discussion (<em>back-end</em>) de dialoguer avec un
+client (<em>front-end</em>). Ainsi, plusieurs client différents (web,
+mobile, application lourde, client simple en mode texte…) peuvent
+communiquer avec le serveur, laissant le choix de l’interface à
+l’utilisateur&nbsp;;</li>
+<li>à plusieurs serveurs de discussion de <em>fédérer</em> leurs
+utilisateurs et leur canaux. Ainsi, les utilisateurs de différents
+fournisseurs pourront communiquer entre eux.</li>
+</ul>
+<h2 data-number="1.2" id="implémentation-de-référence"><span class="header-section-number">1.2</span> Implémentation de
+référence</h2>
+<p>En plus du standard, la <a href="https://matrix.org/foundation/">fondation matrix</a> propose une
+implémentation de référence du standard: <a href="https://github.com/matrix-org/synapse">Synapse</a>, un serveur
+écrit en python. C’est cette version du serveur que vous allez devoir
+mettre en place.</p>
+<p>Pour la partie cliente, c’est la solution <a href="https://element.io/open-source">Element Web</a> que vous devrez
+proposer.</p>
+<p>Pour réaliser cette SAÉ, vous allez travailler sur des machines
+virtuelles. Contrairement à ce que vous avez utilisé au département
+jusqu’à présent, il n’est pas question d’utiliser des machines avec
+interface graphique, mais de travailler à distance sur les serveurs que
+vous allez administrer.</p>
+<h1 data-number="2" id="consigne-importante"><span class="header-section-number">2</span> Consigne importante</h1>
+<p>Lors de cette SAÉ, vous devrez exécuter un certains nombre d’actions
+d’administration système, dont beaucoup devront être répétées et
+refaites plusieurs fois. Le plus long, en administration système, n’est
+pas de <strong>faire</strong> les choses mais de trouver
+<strong>comment</strong> les faire. Il est donc très important de noter
+vos actions et le résultat de vos recherches.</p>
+<blockquote>
+<p><strong>Documentez vos actions.</strong> Pour chaque étape, pensez à
+rédiger des procédures indiquant les actions à effectuer pour réaliser
+l’étape ainsi que les justifications de celles ci. Vous pourrez plus
+facilement refaire ces actions par la suite.</p>
+</blockquote>
+<h1 data-number="3" id="un-peu-de-vocabulaire-et-de-convention"><span class="header-section-number">3</span> Un peu de vocabulaire et de
+convention</h1>
+<p>Afin de bien se comprendre tout au long de cette SAÉ, voici le
+vocabulaire qui sera employé dans les sujets :</p>
+<ul>
+<li><strong>machine physique</strong> : la machine qui est devant vous.
+Celle sur laquelle vous êtes connecté.e.s dans la salle TP&nbsp;;</li>
+<li><strong>machine de virtualisation</strong> : la machine qui fera
+fonctionner vos machines virtuelles. Vous vous y connecterez à distance
+depuis la <em>machine physique</em>. Il s’agit d’un serveur dédié, situé
+dans la salle serveur du département&nbsp;;</li>
+<li><strong>machine virtuelle</strong> : une machine “émulée” par un
+logiciel de virtualisation. Les <em>machines virtuelles</em> seront
+accessibles <em>via</em> la <em>machine de virtualisation</em>&nbsp;;</li>
+<li><strong>réseau physique</strong> : il s’agit du réseau des salles de
+TP de l’IUT. Les <em>machines physiques</em> et <em>de
+virtualisation</em> y sont connectées directement via une de leur
+interface réseau (<code>eth0</code> pour les salles de TP,
+<code>ens10f0</code> pour le serveur)&nbsp;;</li>
+<li><strong>réseau virtuel principal</strong> : il s’agit d’un réseau
+virtuel, reliant la <em>machine de virtualisation</em> aux <em>machines
+virtuelles</em> s’y exécutant. Sur la <em>machine de
+virtualisation</em>, ce réseau correspond à l’interface
+<code>lxcbr0</code>.</li>
+</ul>
+<p>Pendant cette SAÉ, les sujets contiendront souvent des commandes à
+exécuter, avec parfois le résultat attendu de la commande, comme par
+exemple:</p>
+<pre><code>$ ls
+README.html       README.md         network-sae.svg   sujet1.html       sujet1.md</code></pre>
+<p>Le prompt de votre invite de commande est indiqué par le caractère
+<code>$</code>, il ne faudra donc pas le saisir. Le prompt pourra
+également être indiqué par le caractère <code>#</code> à la place de
+<code>$</code>. Dans ce cas, il faudra exécuter la commande en tant
+qu’utilisateur <code>root</code>. Par exemple:</p>
+<pre><code># adduser toto</code></pre>
+<p>Vous ne pourrez donc exécuter ces commandes que sur vos <em>machines
+virtuelles</em>.</p>
+<p>Si nécessaire, le prompt indiquera également précisemment
+l’utilisateur et la machine sur laquelle la commande doit s’exécuter
+sous la forme <code>utilisateur@machine</code>. Concernant la machine,
+il s’agira soit:</p>
+<ul>
+<li>de <code>phys</code> pour représenter la machine physique&nbsp;;</li>
+<li>de <code>virtu</code> pour représenter la machine de
+virtualisation&nbsp;;</li>
+<li>de <code>vm</code> pour représenter la machine virtuelle dans le cas
+où il n’y a pas d’ambiguïté&nbsp;;</li>
+<li>d’un nom de machine virtuelle s’il est nécessaire de le
+préciser.</li>
+</ul>
+<p>Dans le cas du nom d’utilisateur, le seul cas particulier sera
+<code>login</code>. Ce cas se produira pour les commandes à saisir sur
+la machine physique ou la machine de virtualisation et il voudra
+simplement dire que vous devez exécuter la commande en utilisant votre
+compte étudiant.</p>
+<p>Par exemple, si la commande <code>ls</code> est à exécuter sur la
+machine physique:</p>
+<pre><code>login@phys$ ls</code></pre>
+<p>Si la commande <code>id</code> est à exécuter en tant que
+l’utilisateur <code>root</code> de la machine virtuelle nommée
+<code>matrix</code>:</p>
+<pre><code>root@matrix# id</code></pre>
+<p>La convention <code>utilisateur@machine</code> pourra également être
+utilisée pour désigner les paramètres de connexion de la commande
+<code>ssh</code>. Les mêmes noms particuliers s’appliqueront.</p>
+<h1 data-number="4" id="connexion-à-distance"><span class="header-section-number">4</span> Connexion à distance</h1>
+<p>Afin de se connecter facilement sur des machines à distance, nous
+allons commencer par prendre en main la commande <code>ssh</code>.</p>
+<h2 data-number="4.1" id="première-connexion-à-la-machine-de-virtualisation"><span class="header-section-number">4.1</span> Première connexion à la machine
+de virtualisation</h2>
+<p>La machine de virtualisation est la même pour tout le monde. Il
+s’agit de la machine</p>
+<pre><code>dattier.iutinfo.fr</code></pre>
+<p><strong>Retenez bien ce nom de machine, vous devrez l’utiliser pour
+toute la SAÉ.</strong></p>
+<p>Afin de vous connecter sur la machine de virtualisation utilisez la
+commande <code>ssh</code> suivante (une fois la commande saisie,
+<strong>lisez le paragraphe suivant avant toute action&nbsp;!</strong>)&nbsp;:</p>
+<pre><code>login@phys$ ssh dattier.iutinfo.fr</code></pre>
+<p>Une fois la commande lancée, si vous ne vous étiez jamais connecté en
+SSH sur la machine indiquée, vous aurez un affichage similaire à
+celui-ci, <strong>ne validez rien tant que vous n’aurez pas effectué les
+vérifications indiquées après</strong>&nbsp;:</p>
+<pre><code>The authenticity of host 'dattier.iutinfo.fr (172.18.48.20)' can't be established.
+ED25519 key fingerprint is SHA256:QynRpdPucTVcwhMrD3824pqUviVFCgPwxwhkDyGyVSg.
+This key is not known by any other names
+Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre>
+<p>Ce message vous indique que votre client SSH ne peut vérifier
+l’identité du serveur SSH. Il vous demande si vous souhaitez faire
+<strong>confiance</strong> à ce serveur.</p>
+<p>Pour vérifier si le serveur SSH est bien celui auquel vous pensez
+vous connecter, il faut vérifier <strong>l’empreinte</strong> de sa
+clé.</p>
+<p>Les empreintes des clés du serveur de virtualisation sont les
+suivantes (une clé différente par algorithme supporté par le
+serveur):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 47%">
+<col style="width: 37%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Fingerprint</th>
+<th>Machine</th>
+<th>Algo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3072</td>
+<td>SHA256:mPCb5nJD8F6YOg/aDCRjqF/ZW3Ei9iLpzXw5UDCIH8g</td>
+<td>dattier.iut-infobio.priv.univ-lille1.fr</td>
+<td>(RSA)</td>
+</tr>
+<tr>
+<td>256</td>
+<td>SHA256:+XNYpzmoYKDnwaB1xqCA2Yu7mBZEK5zvtfXYw1zDO1Y</td>
+<td>dattier.iut-infobio.priv.univ-lille1.fr</td>
+<td>(ECDSA)</td>
+</tr>
+<tr>
+<td>256</td>
+<td>SHA256:QynRpdPucTVcwhMrD3824pqUviVFCgPwxwhkDyGyVSg</td>
+<td>dattier.iut-infobio.priv.univ-lille1.fr</td>
+<td>(ED25519)</td>
+</tr>
+</tbody>
+</table>
+<p>Utilisez cette liste pour vérifier l’empreinte de la clé et
+<strong>uniquement</strong> si celle-ci correspond, répondez
+<code>yes</code> à la question de votre client SSH. Votre client SSH
+ajoutera alors le serveur dans le fichier
+<code>$HOME/.ssh/known_hosts</code> pour indiquer que vous lui faites
+confiance.</p>
+<p>En condition réelle, c’est l’administrateur du serveur ou votre
+hébergeur qui vous donnera cette empreinte.</p>
+<p>Après avoir répondu <code>yes</code>, saisissez votre mot de passe
+quand il vous est demandé. Vous obtenez alors un shell qui vous permet
+d’exécuter des commandes sur la machine de virtualisation.</p>
+<h2 data-number="4.2" id="faciliter-la-connexion"><span class="header-section-number">4.2</span> Faciliter la connexion</h2>
+<p>Devoir saisir son mot de passe à chaque connexion peut vite s’avérer
+pénible, surtout si on doit le faire souvent. SSH permet de
+s’authentifier autrement qu’avec un simple mot de passe.</p>
+<h3 data-number="4.2.1" id="un-peu-de-théorie-mais-vraiment-un-peu"><span class="header-section-number">4.2.1</span> Un peu de théorie (mais
+vraiment un peu)</h3>
+<p>Cet autre mode d’authentification passe par l’utilisation d’un
+mécanisme cryptographique plus sécurisé qu’un simple mot de passe<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. Ce mécanisme se base sur de la <a href="https://fr.wikipedia.org/wiki/Cryptographie_asym%C3%A9trique">cryptographie
+asymétrique (ou à clé publique)</a>. Sans rentrer dans les détails, vous
+allez créer une <strong>paire de clés</strong> constituée d’une clé
+<strong>privée</strong> et d’une clé <strong>publique</strong>. Comme
+leurs noms l’indiquent, la clé <em>publique</em> peut être connue par
+tout le monde, la clé <em>privée</em> doit être connue uniquement par
+vous.</p>
+<p>Le principe d’utilisation pour l’authentification SSH est le
+suivant&nbsp;: vous donnez au serveur SSH votre clé <em>publique</em> et, au
+moment de la connexion, un <em>challenge cryptographique</em> permettra
+au serveur de vérifier que vous possédez bien la clé <em>privée</em>
+associée à la clé <em>publique</em> sans que votre clé privée ne soit
+jamais diffusée en dehors de votre machine.</p>
+<h3 data-number="4.2.2" id="mise-en-pratique"><span class="header-section-number">4.2.2</span> Mise en pratique</h3>
+<p>Pour mettre en place ce que nous venons de décrire, nous devons
+réaliser ces étapes:</p>
+<ol type="1">
+<li>fabriquer une paire de clés&nbsp;;</li>
+<li>transmettre la clé publique au serveur.</li>
+</ol>
+<h4 data-number="4.2.2.1" id="fabriquer-une-paire-de-clés"><span class="header-section-number">4.2.2.1</span> Fabriquer une paire de
+clés</h4>
+<blockquote>
+<p>Si vous avez déjà une paire de clés <strong>et savez comment vous
+l’avez générée</strong>, vous pouvez passer cette étape.</p>
+</blockquote>
+<p>Pour fabriquer une paire de clé, vous allez utiliser la commande
+<code>ssh-keygen</code> avec les paramètres par défaut<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>.
+Lors de l’utilisation, la commande vous demandera deux choses:</p>
+<ol type="1">
+<li>un nom de fichier : vous pouvez laisser le nom de fichier par
+défaut. Notez le. Il est bon de le connaître&nbsp;;</li>
+<li>une <em>passphrase</em>: c’est un mot de passe qui permet de
+chiffrer le fichier contenant votre clé privé. Il est très important
+d’utiliser un mot de passe fort<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. Ainsi, si on vous vole
+le fichier, le voleur ne pourra pas se servir de votre clé.</li>
+</ol>
+<p>Voici un exemple d’exécution de la commande:</p>
+<pre><code>login@phys$ ssh-keygen
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/infoetu/login/.ssh/id_rsa):
+Created directory '/home/infoetu/login/.ssh'.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in /home/infoetu/login/.ssh/id_rsa
+Your public key has been saved in /home/infoetu/login/.ssh/id_rsa.pub
+The key fingerprint is:
+SHA256:fMB2KbRIhY0++6x3VcQ8Zmzz9taiJdE79RREr7oPlLw login@phys
+The key's randomart image is:
++---[RSA 3072]----+
+|      .=o    +oo |
+|     .o+.. .  @..|
+|     .. * o  * +o|
+|      oo + ...o.=|
+|       oS . +o.=+|
+|      .  . .oo= =|
+|       o   .E+ + |
+|        + . .o   |
+|      .o .  ...  |
++----[SHA256]-----+</code></pre>
+<p>Une fois votre clé en main, il reste à la diffuser sur le
+serveur.</p>
+<h4 data-number="4.2.2.2" id="transmettre-la-clé-publique-au-serveur"><span class="header-section-number">4.2.2.2</span> Transmettre la clé publique
+au serveur</h4>
+<p>Quand un utilisateur tente de se connecter à un serveur SSH, celui-ci
+consulte le fichier <code>$HOME/.ssh/authorized_keys</code><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> à la recherche de clés publiques
+autorisées à se connecter pour l’utilisateur.</p>
+<p>Ce fichier, dont un exemple est donné ci-dessous, est constitué d’une
+clé publique par ligne (les deux premières lignes on été tronquée pour
+des raisons de lisibilité)&nbsp;:</p>
+<pre><code>ssh-rsa AAAAB3NzaC1 [...] +1ts5x6ZXE= login@phys
+ssh-rsa AAAAB3NzaC1 [...] o/6cLqTmM8= commentaire
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHaJOp3Vx34PVVEt6ZzTii60Sd3Hl5CZTiqgx37f8hp user@machine</code></pre>
+<p>Le format d’une ligne est&nbsp;:</p>
+<pre><code>[options] type-clé clé commentaire</code></pre>
+<p>Si vous regardez le contenu du fichier
+<code>$HOME/.ssh/id_rsa.pub</code> (cette fois côté client), vous verrez
+qu’il respecte le même format, à la différence qu’il ne contient qu’une
+seule clé (et donc qu’une seule ligne).</p>
+<p>Pour transmettre votre clé au serveur, il suffit donc d’ajouter le
+contenu du fichier <code>id_rsa.pub</code> (de votre machine physique)
+au fichier <code>authorized_keys</code> (de votre machine de
+virtualisation).</p>
+<p>Pour se faire, deux solutions:</p>
+<ol type="1">
+<li>le faire manuellement (on vous laisse réfléchir à comment s’y
+prendre)&nbsp;;</li>
+<li>utiliser la commande <code>ssh-copy-id</code> qui est faite pour
+ça.</li>
+</ol>
+<p>Lisez le manuel de <code>ssh-copy-id</code> et transmettez votre clé
+publique sur la machine de virtualisation.</p>
+<blockquote>
+<p>Retenez bien toutes ces manipulations, vous devrez le refaire
+plusieurs fois avec vos différentes machines virtuelles.</p>
+</blockquote>
+<p>Retentez maintenant la connexion depuis votre machine physique à
+votre machine de virtualisation. Voici à gros grain les étapes de la
+connexion:</p>
+<ol type="1">
+<li>le client propose au serveur des identifiants de clé avec lesquels
+il peut s’authentifier (par défaut, la clé présente dans les fichiers
+<code>id_dsa</code>, <code>id_ecdsa</code>, <code>id_ed25519</code> et
+<code>id_rsa</code>)&nbsp;;</li>
+<li>si la clé publique est présente dans le fichier
+<code>authorized_keys</code>, le serveur génère un challenge aléatoire
+et le transmet au client&nbsp;;</li>
+<li>le client renvoie une signature du challenge qu’il effectue avec sa
+clé privée&nbsp;;</li>
+<li>le serveur vérifie la signature à l’aide de la clé publique&nbsp;;</li>
+<li>le client est identifié, la connexion est autorisée.</li>
+</ol>
+<p>Lors de l’étape 3, le client SSH a besoin d’accéder au fichier
+<code>id_rsa</code> qui contient votre clé privée. Or, rappelez vous, ce
+fichier est <strong>chiffré</strong> avec la passphrase que vous avez
+utilisée à la création de la clé.</p>
+<p>Le client doit donc vous demander cette passphrase. En général, il ne
+le fait pas directement, mais demande à utiliser votre clé à travers un
+<strong>agent ssh</strong>. Cet agent est un processus qui tourne en
+arrière plan pendant toute la durée de votre session et va retenir, en
+mémoire vive, une version déchiffrée de votre clé privée pour pouvoir
+l’utiliser. Cet agent est généralement lancé automatiquement par votre
+environnement de bureau (mate, gnome, kde…).</p>
+<p>A la première utilisation de votre clé, l’agent vous demande la
+passphrase pour déchiffrer le fichier <code>id_rsa</code>. Ensuite, lors
+d’utilisations successives pendant votre session, il n’aura plus à le
+faire. Vous pourrez donc vous connecter plusieurs fois sans avoir à
+saisir un mot de passe ou une passphrase.</p>
+<h1 data-number="5" id="créer-et-gérer-des-machines-virtuelles"><span class="header-section-number">5</span> Créer et gérer des machines
+virtuelles</h1>
+<blockquote>
+<p><strong>Attention</strong> vous devez exécuter toutes les commandes
+de cette section sur votre <strong>machine de
+virtualisation</strong>.</p>
+</blockquote>
+<p>Nous vous fournissons un script nommé <code>vmiut</code> qui vous
+permet de gérer vos machines virtuelles.</p>
+<p>Lancer la commande <code>vmiut</code> sans paramètre affichera un
+message d’aide.</p>
+<h2 data-number="5.1" id="création-dune-machine-virtuelle"><span class="header-section-number">5.1</span> Création d’une machine
+virtuelle</h2>
+<p>Pour créer votre machine virtuelle, utilisez la commande
+suivante:</p>
+<pre><code>$ vmiut creer matrix</code></pre>
+<p>La création de la machine va prendre un peu de temps. Si celle-ci se
+passe bien, vous aurez une sortie similaire à :</p>
+<pre><code>Virtual machine 'matrix' is created and registered.
+UUID: 903447fe-d6ca-4f2f-9272-3f465a026540
+Settings file: '/usr/local/virtual_machine/infoetu/login/matrix/matrix.vbox'
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Clone medium created in format 'VMDK'. UUID: 99d2712d-e40d-4661-995f-b1147131414b
+# Paramètres vmiut
+MACHINE=matrix
+VBOXES=/usr/local/virtual_machine/infoetu/login
+RESEAU=vboxtap0
+MEMOIRE=1024
+VRDEPORT=5000-5050
+MODELE=/home/public/vm/disque-5Go-bullseye.vdi
+
+# Paramètres VirtualBox
+name=matrix
+UUID=903447fe-d6ca-4f2f-9272-3f465a026540
+path=/usr/local/virtual_machine/infoetu/login/matrix
+memory=1024
+etat=poweroff
+vrdeport=-1
+mac=08:00:27:ba:9a:8d</code></pre>
+<p>Votre machine est créée, mais elle n’est pas encore démarrée. Lancez
+la commande:</p>
+<pre><code>$ vmiut lister</code></pre>
+<p>Vous devez constater qu’une machine nommée <code>matrix</code>
+apparaît dans la liste. L’identifiant codé par une succession de
+chiffres hexadécimaux est un identifiant unique, généré aléatoirement.
+Il ne sera pas le même pour vous.</p>
+<pre><code>"matrix" {903447fe-d6ca-4f2f-9272-3f465a026540}</code></pre>
+<blockquote>
+<p>Si, au cours de la SAÉ, le résultat de la commande
+<code>vmiut lister</code> ressemble à</p>
+<pre><code>"&lt;inaccessible&gt;" {903447fe-d6ca-4f2f-9272-3f465a026540}</code></pre>
+<p>alors soit:</p>
+<ol type="1">
+<li>vous ne vous trouvez pas sur la machine de virtualisation&nbsp;;</li>
+<li>les fichiers de votre machine virtuelle ont été effacés.</li>
+</ol>
+</blockquote>
+<h2 data-number="5.2" id="démarrage-de-la-machine-virtuelle"><span class="header-section-number">5.2</span> Démarrage de la machine
+virtuelle</h2>
+<p>Pour démarrer votre VM, lancez la commande:</p>
+<pre><code>$ vmiut demarrer matrix
+Waiting for VM "matrix" to power on...
+VM "matrix" has been successfully started.</code></pre>
+<h2 data-number="5.3" id="arrêt-et-suppression-de-la-machine-virtuelle"><span class="header-section-number">5.3</span> Arrêt et suppression de la
+machine virtuelle</h2>
+<p>Pour arrêter et supprimer la machine virtuelle:</p>
+<pre><code>$ vmiut arreter matrix</code></pre>
+<p>puis</p>
+<pre><code>$ vmiut supprimer matrix</code></pre>
+<blockquote>
+<p><strong>Attention</strong>: à la fin d’une séance, pensez à
+<strong>arrêter</strong> vos machines virtuelles pour ne pas qu’elles
+utilisent des ressources inutilement. Elles ne seront pas probablement
+pas supprimées et vous pourrez les redémarrer à la séance suivante.</p>
+</blockquote>
+<p>Vous pouvez maintenant re-créer une machine virtuelle nommée
+<code>matrix</code> et la démarrer.</p>
+<h2 data-number="5.4" id="obtenir-des-informations-sur-la-machine-virtuelle"><span class="header-section-number">5.4</span> Obtenir des informations sur la
+machine virtuelle</h2>
+<p>Une fois la VM démarrée, vous pouvez obtenir des informations sur
+elle en utilisant:</p>
+<pre><code>$ vmiut info</code></pre>
+<p>Dans les informations affichées, vous devriez observer la ligne
+suivante :</p>
+<pre><code>ip-possible=</code></pre>
+<p>ou</p>
+<pre><code>ip-possible=10.42.xx.yy</code></pre>
+<p>Dans le premier cas, la VM est démarrée mais n’a pas encore obtenu
+d’adresse IP, il faudra attendre un peu avant de relancer la commande
+<code>vmiut info</code> et obtenir une ligne correspondante au deuxième
+cas (<code>xx</code> sera remplacé par un nombre).</p>
+<h2 data-number="5.5" id="quelques-informations-sur-le-réseau-et-la-vm"><span class="header-section-number">5.5</span> Quelques informations sur le
+réseau et la VM</h2>
+<p>Comme vous pouvez le constater, votre machine virtuelle a obtenu une
+adresse IP dans le réseau 10.42.0.0/16. Il s’agit du <em>réseau virtuel
+principal</em>. Dans ce réseau, on a:</p>
+<table>
+<colgroup>
+<col style="width: 67%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Adresse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machine de virtualisation</td>
+<td>10.42.0.1</td>
+</tr>
+<tr>
+<td>Routeur, DNS</td>
+<td>10.42.0.1</td>
+</tr>
+<tr>
+<td>Adresses dynamiques (attribuées automatiquement)</td>
+<td>10.42.1.0-10.42.99.255</td>
+</tr>
+</tbody>
+</table>
+<p>La machine virtuelle a été créée à partir d’un modèle. Voici les
+caractéristiques du modèle:</p>
+<ul>
+<li>Distribution: Debian GNU/Linux 12 (bookworm)</li>
+<li>Utilisateur standard: <code>user</code>, mot de passe:
+<code>user</code></li>
+<li>Administrateur: <code>root</code>, mot de passe:
+<code>root</code></li>
+<li>empreinte des clés du serveur SSH du modèle :</li>
+</ul>
+<pre><code>SHA256:FghmLiSpQ6iUxtlctLQIL7IvJVh5jVR2V4KWzuA5iuc (ED25519)
+SHA256:i78/YMok3edmxcXE6bCoOhp8DvOcidmIKzwZoq4ZN+E (RSA)
+SHA256:D/ASNXOlOemCp4SF9MDVrjNU+aQnxTF2zKTwzm24og4 (ECDSA)</code></pre>
+<h2 data-number="5.6" id="utilisation-de-la-machine-virtuelle"><span class="header-section-number">5.6</span> Utilisation de la machine
+virtuelle</h2>
+<p>Pour utiliser vos machines virtuelles, deux solutions:</p>
+<ol type="1">
+<li>utiliser une console virtuelle: simule un clavier et un écran qui
+serait connectés physiquement à la machine virtuelle</li>
+<li>se connecter en SSH.</li>
+</ol>
+<h3 data-number="5.6.1" id="console-virtuelle"><span class="header-section-number">5.6.1</span> Console virtuelle</h3>
+<p>Pour utiliser la console virtuelle, il faut lancer la commande</p>
+<pre><code>$ vmiut console matrix</code></pre>
+<p>Vous aurez le message d’erreur suivant:</p>
+<pre><code>ERROR: Failed to open display:</code></pre>
+<p>Ceci est du au fait que la console virtuelle est une application
+graphique mais que vous êtes connectés à distance sur la machine de
+virtualisation. L’application graphique ne peut donc pas afficher sa
+fenêtre.</p>
+<p>Pour palier à ce problème, nous allons utiliser une fonctionnalité de
+SSH qui permet de <em>rediriger</em> une application graphique par la
+connexion SSH. Pour cela, déconnectez vous de la machine de
+virtualisation et reconnectez vous avec la commande suivante (en
+remplaçant <code>virtu</code> par le nom de la machine de
+virtualisation) :</p>
+<pre><code>login@phys$ ssh -X virtu</code></pre>
+<p>l’option <code>-X</code> de SSH permet d’effectuer la redirection
+graphique. Vous pouvez maintenant retenter la commande
+<code>vmiut console matrix</code>.</p>
+<p>Connectez vous en tant que <code>root</code> et utilisez les
+commandes <code>ip addr show</code> et <code>ip route show</code> pour
+constater que les paramètres de réseau correspondent bien à ce qui est
+attendu.</p>
+<h3 data-number="5.6.2" id="connexion-ssh"><span class="header-section-number">5.6.2</span> Connexion SSH</h3>
+<p>Pour vous connecter en ssh, il suffit d’utiliser la commande (en
+remplaçant <code>xx.yy</code> par le nombre correspondant, obtenu à
+l’aide de <code>vmiut info</code> ou de la sortie de
+<code>ip addr show</code> exécuté dans la console virtuelle):</p>
+<pre><code>$ ssh user@10.42.xx.yy</code></pre>
+<h3 data-number="5.6.3" id="changement-de-la-configuration-réseau"><span class="header-section-number">5.6.3</span> Changement de la
+configuration réseau</h3>
+<p>Votre machine virtuelle sera un serveur, hébergeant un service. Il
+est préférable qu’elle ait donc toujours la même adresse IP. Nous vous
+avons attribué une plage d’adresse IP dans le réseau 10.42.0.0/16.</p>
+<blockquote>
+<p>Consulter le <a href="https://moodle.univ-lille.fr/pluginfile.php/2793265/mod_resource/content/6/attribution-ips.html">fichier
+disponible</a> sur moodle pour connaître la plage d’adresse qui vous est
+attribuée</p>
+</blockquote>
+<p>Dans ce fichier, la plage sera indiquée sous la forme
+<code>10.42.xx.1-254</code>. Retenez bien la valeur <code>xx</code>. Si
+les consignes demandent d’utiliser l’adresse ip <code>.1</code>, alors
+il faudra utiliser l’adresse complète <code>10.42.xx.1</code>.</p>
+<p>Pour cette première machine, nous utiliserons l’adresse
+<code>.1</code> (et donc <code>10.42.xx.1</code>)</p>
+<p>Depuis la console virtuelle<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>, coupez l’interface
+réseau à l’aide de la commande (remplacez <code>enp0s3</code> par le nom
+de l’interface ayant l’adresse en <code>10.42.xx.yy</code> si
+nécessaire)</p>
+<pre><code>root@vm# ifdown enp0s3</code></pre>
+<p>Modifiez les fichiers <code>/etc/network/interfaces</code> et
+<code>/etc/resolv.conf</code> de façon à ce que la VM ait l’adresse
+statique <code>10.42.xx.1</code> et qu’elle utilise le routeur
+<code>10.42.0.1</code> et serveur DNS <code>10.42.0.1</code>.</p>
+<p>Aidez vous des pages de manuel <code>interfaces(5)</code> et
+<code>resolv.conf(5)</code> pour la syntaxe.</p>
+<p>Vous pouvez redémarrer l’interface réseau à l’aide de la
+commande:</p>
+<pre><code>root@vm# ifup enp0s3</code></pre>
+<p>Utilisez les commandes <code>ip addr show</code>,
+<code>ip route show</code> et <code>host www.univ-lille.fr</code> pour
+vérifier, respectivement, l’adresse de l’interface, l’adresse du routeur
+et si la configuration DNS fonctionne correctement.</p>
+<p>Utilisez la commande suivante pour redémarrer la machine virtuelle et
+vérifier que la configuration réseau est bien persistante</p>
+<pre><code>root@vm# reboot</code></pre>
+<h1 data-number="6" id="configurer-et-mettre-à-jour-la-machine-virtuelle"><span class="header-section-number">6</span> Configurer et mettre à jour la
+machine virtuelle</h1>
+<h2 data-number="6.1" id="connexion-root-et-ssh"><span class="header-section-number">6.1</span> Connexion <code>root</code> et
+SSH</h2>
+<p>Essayez de vous connecter à la machine virtuelle en SSH sur le compte
+<code>root</code>.</p>
+<ol type="1">
+<li>Quelle commande avez vous utilisée ?</li>
+<li>Que se passe-t’il ?</li>
+<li>Pourquoi ?</li>
+</ol>
+<p>Reconnectez vous, cette fois avec le compte <code>user</code> et
+lisez la page de manuel <code>su(1)</code></p>
+<ol type="1">
+<li>Quelle est la signification de l’option <code>--login</code> ?</li>
+<li>Pourquoi est-il intéressant de l’utiliser ?</li>
+</ol>
+<p>Utilisez la commande <code>su</code> pour passer
+<code>root</code></p>
+<h2 data-number="6.2" id="accès-extérieur-pour-les-vm"><span class="header-section-number">6.2</span> Accès extérieur pour les
+VM</h2>
+<h3 data-number="6.2.1" id="un-peu-de-réseau"><span class="header-section-number">6.2.1</span> Un peu de réseau</h3>
+<p>Comme nous l’avons vu, votre machine virtuelle est connectée au
+<em>réseau virtuel principal</em>. Ce réseau est privé, spécifique à la
+machine de virtualisation et n’est pas routé. Autrement dit, aucune
+machine, autre que la machine de virtualisation et vos machines
+virtuelles, n’a accès à ce réseau.</p>
+<p>Pour que vos VM aient accès à l’extérieur de ce réseau, elles passent
+par le routeur 10.42.0.1. Ce routeur est équivalent à la box internet
+que vous pouvez avoir chez vous. Il ne fait pas qu’un simple routage
+mais de la <em>translation d’adresse</em> (ou <em>NAT: Network Address
+Translation</em> en anglais).</p>
+<p>Le principe du NAT est que le routeur remplace l’adresse des machines
+qui veulent sortir du réseau par son adresse <em>publique</em> (son
+adresse qui lui permet, lui, de sortir de son réseau). Quand votre
+machine virtuelle se connecte sur une machine extérieure au réseau
+virtuel principal (à une autre machine de salle de TP par exemple),
+celle ci pensera que c’est le routeur (et donc la machine de
+virtualisation) qui la contacte directement.</p>
+<p>Une fois cette étape passée, votre VM est <em>vue</em> comme la
+machine de virtualisation.</p>
+<h2 data-number="6.3" id="mise-à-jour"><span class="header-section-number">6.3</span> Mise à jour</h2>
+<p>Le modèle que nous vous avons préparé date de quelques temps. Il y a
+probablement eu des mises à jour publiées par Debian. Pour mettre à jour
+votre machine virtuelle, vous allez utiliser le système de gestion de
+paquet Debian: APT.</p>
+<p>Ce système de gestion de paquets est disponible <em>via</em>
+plusieurs interfaces utilisateurs. Nous allons utiliser
+<code>apt</code>, l’interface en ligne de commande recommandée pour une
+utilisation interactive<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>. Nous reviendrons par la suite sur
+APT. Pour la mise à jour du système, utilisez la commande suivante:</p>
+<pre><code># apt update &amp;&amp; apt full-upgrade</code></pre>
+<p>et laissez se terminer la mise à jour. Si cette dernière vous pose
+une question au sujet de <code>GRUB</code>, cochez la case
+<code>[ ] /dev/sda</code> à l’aide de la barre d’espacement.</p>
+<p>Une fois la mise à jour terminée, comme il est probable qu’une
+nouvelle version du noyau ait été installée, redémarrez la machine
+virtuelle&nbsp;:</p>
+<pre><code># reboot</code></pre>
+<h2 data-number="6.4" id="installation-doutils"><span class="header-section-number">6.4</span> Installation d’outils</h2>
+<p>Lisez la page de manuel <code>apt(1)</code> ainsi que le chapitre du
+<a href="https://www.debian.org/doc/manuals/debian-handbook/apt.en.html">guide</a>
+de l’administrateur debian qui lui est consacré et installez les outils
+suivants dans votre machine virtuelle&nbsp;:</p>
+<ul>
+<li>vim</li>
+<li>less</li>
+<li>tree</li>
+<li>rsync</li>
+</ul>
+<h1 data-number="7" id="quelques-trucs-en-plus"><span class="header-section-number">7</span> Quelques trucs en plus</h1>
+<p>Le client SSH peut être configuré pour régler certains paramètres de
+façon spécifique pour chaque hôte auquel vous vous connectez.</p>
+<p>Cette configuration se fait dans le fichier
+<code>$HOME/.ssh/config</code>. Lisez la page de manuel
+<code>ssh_config(5)</code> et configurer le client SSH de votre machine
+physique de façon à :</p>
+<ol type="1">
+<li>créer un alias <code>virt</code> pour votre machine de
+virtualisation. Ainsi, utiliser la commande <code>ssh virt</code>
+effectura en réalité l’équivalent de la commande
+<code>ssh dattier.iutinfo.fr</code>&nbsp;;</li>
+<li>effectuer un <em>transfert</em> de votre agent SSH quand vous vous
+connectez sur la machine de virtualisation. Vous pourez ainsi diffuser
+votre clé publique sur votre VM et utiliser votre clé privé (via l’agent
+de votre machine physique) depuis la machine de virtualisation&nbsp;;</li>
+<li>créer un alias <code>vm</code> pour pouvoir se connecter à votre VM
+directement depuis votre machine physique via la machine de
+virtualisation (directive <code>ProxyJump</code>). En d’autre terme, la
+commande <code>ssh vm</code> se connectera d’abord à la machine de
+virtualisation puis, automatiquement à la VM, sans autre manipulation de
+votre part.</li>
+</ol>
+<p>Votre environnement de travail est maintenant prêt. Nous pourrons
+attaquer le cœur du projet dans le prochain sujet.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>même si nous allons utiliser ce mécanisme pour des
+raisons pratiques, il existe avant tout pour des raisons de sécurité,
+notamment pour éviter le vol de mot passe par un serveur compromis<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>on pourrait utiliser d’autres paramètres pour générer
+des clés plus sécurisées en suivant <a href="https://www.ssi.gouv.fr/guide/recommandations-pour-un-usage-securise-dopenssh/">les
+recommandations de l’ANSSI</a> par exemple.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>nous vous invitons à lire attentivement les <a href="https://cyber.gouv.fr/publications/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe">recommandations</a>
+de l’ANSSI sur la gestion de l’authentification et des mots de passes.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Ici <code>$HOME</code> représente le répertoire home de
+l’utilisateur <strong>sur le serveur</strong> sur lequel celui-ci tente
+de se connecter.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>et pas la connexion SSH, à vous de deviner pourquoi.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Pour une utilisation dans des scripts, l’interface
+<code>apt-get</code> est conseillée car délibéremment stable. Plus
+d’information à ce sujet disponible dans le <a href="https://www.debian.org/doc/manuals/debian-handbook/sect.apt-get.en.html">Guide</a>
+de l’administrateur debian.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+
+</body></html>

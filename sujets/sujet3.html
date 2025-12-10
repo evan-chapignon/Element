@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SAÉ B - Déploiement d’une application</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">
+
+h1
+{
+font-size: 1.5em;
+font-weight: bold;
+border-bottom: 1px solid #aaa;
+}
+h2
+{
+color: #333;
+font-size: 1.25em;
+margin-bottom: 1em;
+border-bottom: 1px dotted #aaa;
+}
+h3
+{
+color: #666;
+font-size: 105%;
+}
+@media screen
+{
+*
+{
+background: white;
+color: #2e2e2e;
+font-size: 12pt;
+}
+body
+{
+color: #2e2e2e;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", "Free Sans", clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+width: 70%;
+margin: 2em auto 2em auto;
+padding: 0 2em 0 2em;
+border: 1px solid #e5e5e5;
+border-radius: 4px;
+line-height: 1.5;
+text-align: left;
+letter-spacing: .03rem;
+word-spacing: .1rem;
+text-align: justify;
+}
+a,
+a:link,
+a:visited,
+a:active {
+color: blue;
+text-decoration: none;
+}
+a:hover
+{
+text-decoration: none;
+text-shadow: 1px 1px 2px #ccf;
+}
+code, kbd, pre, samp
+{
+color:#c0341d;
+background-color:#fcedea;
+font-family:"Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace;
+font-size:1em;
+padding: 1px 3px;
+border-radius: 2px;
+}
+code
+{
+white-space: pre-wrap;
+word-break:keep-all;
+}
+pre
+{
+display: block;
+color:#2e2e2e;
+background-color:#fafafa;
+padding: 10px;
+border: 1px solid #e5e5e5;
+border-radius:3px;
+overflow: auto;
+word-break:break-all;
+word-wrap:break-word;
+}
+pre code
+{
+color: inherit;
+background-color:transparent;
+font-size: inherit;
+padding: 0;
+border-radius:0;
+white-space: pre-wrap;
+}
+table a code
+{
+position: relative;
+top:-2px;
+margin-right:3px;
+}
+ul
+{
+padding-left: 2em;
+}
+li p
+{
+margin: 0.3em;
+}
+ul li
+{
+list-style-type: disc;
+}
+blockquote
+{
+border-left: 5px solid red;
+padding-left: 20px;
+}
+}
+@media print
+{
+body
+{
+background: white;
+color: black;
+margin: 0;
+padding: 0;
+font-family: Verdana, Arial, Helvetica, sans-serif;
+font-size: 8pt;
+}
+h1
+{
+clear: both;
+}
+ul
+{
+padding-left: 2em;
+}
+pre
+{
+padding-left: 2em;
+border-left: 1.5px solid black;
+margin-left: 3em;
+}
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SAÉ B - Déploiement d’une application</h1>
+<p class="subtitle">Semaine 3 - Installation et configuration de
+Synapse</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#accès-à-un-service-http-sur-la-vm" id="toc-accès-à-un-service-http-sur-la-vm"><span class="toc-section-number">1</span> Accès à un service HTTP sur la
+VM</a>
+<ul>
+<li><a href="#un-premier-service-pour-tester" id="toc-un-premier-service-pour-tester"><span class="toc-section-number">1.1</span> Un premier service pour
+tester</a></li>
+<li><a href="#accès-au-service-depuis-la-machine-physique" id="toc-accès-au-service-depuis-la-machine-physique"><span class="toc-section-number">1.2</span> Accès au service depuis la machine
+physique</a></li>
+</ul></li>
+<li><a href="#installation-de-synapse" id="toc-installation-de-synapse"><span class="toc-section-number">2</span> Installation de Synapse</a>
+<ul>
+<li><a href="#installation-du-paquet-sous-debian" id="toc-installation-du-paquet-sous-debian"><span class="toc-section-number">2.1</span> Installation du paquet sous
+Debian</a></li>
+<li><a href="#paramétrage-de-laccès-à-distance" id="toc-paramétrage-de-laccès-à-distance"><span class="toc-section-number">2.2</span> Paramétrage de l’accès à
+distance</a></li>
+<li><a href="#paramétrage-spécifique-pour-une-instance-dans-un-réseau-privé" id="toc-paramétrage-spécifique-pour-une-instance-dans-un-réseau-privé"><span class="toc-section-number">2.3</span> Paramétrage spécifique pour une
+instance dans un réseau privé</a></li>
+<li><a href="#utilisation-dune-base-postgres" id="toc-utilisation-dune-base-postgres"><span class="toc-section-number">2.4</span> Utilisation d’une base
+Postgres</a></li>
+<li><a href="#création-dutilisateurs" id="toc-création-dutilisateurs"><span class="toc-section-number">2.5</span> Création d’utilisateurs</a></li>
+<li><a href="#connexion-à-votre-serveur-matrix" id="toc-connexion-à-votre-serveur-matrix"><span class="toc-section-number">2.6</span> Connexion à votre serveur
+Matrix</a></li>
+<li><a href="#activation-de-lenregistrement-des-utilisateurs" id="toc-activation-de-lenregistrement-des-utilisateurs"><span class="toc-section-number">2.7</span> Activation de l’enregistrement des
+utilisateurs</a></li>
+</ul></li>
+<li><a href="#note-sur-le-chiffrement" id="toc-note-sur-le-chiffrement"><span class="toc-section-number">3</span> Note sur le chiffrement</a></li>
+<li><a href="#changement-de-machine-physique" id="toc-changement-de-machine-physique"><span class="toc-section-number">4</span> Changement de machine
+physique</a></li>
+</ul>
+</nav>
+<blockquote>
+<p>N’oubliez pas de prendre des notes en rédigeant des procédures
+détaillées sur tout ce que vous faites.</p>
+</blockquote>
+<h1 data-number="1" id="accès-à-un-service-http-sur-la-vm"><span class="header-section-number">1</span> Accès à un service HTTP sur la
+VM</h1>
+<p>Pour que le service que vous allez installer soit accessible de
+toutes les machines de TP de l’IUT, celui-ci doit <em>écouter</em> sur
+les interfaces réseaux de votre machine physique.</p>
+<p>Or, vous allez installer vos services dans votre machine virtuelle.
+Pour rappel, le réseau virtuel principal, dans lequel se situe votre VM,
+n’est accessible que depuis la machine de virtualisation.</p>
+<h2 data-number="1.1" id="un-premier-service-pour-tester"><span class="header-section-number">1.1</span> Un premier service pour
+tester</h2>
+<blockquote>
+<p>Installer le serveur HTTP <code>nginx</code> dans votre machine
+virtuelle.</p>
+</blockquote>
+<blockquote>
+<p>Vérifier que celui-ci est démarré à l’aide de la commande
+<code>systemctl</code></p>
+</blockquote>
+<blockquote>
+<p>Installer le client HTTP en mode texte <code>curl</code></p>
+</blockquote>
+<blockquote>
+<p>Vérifier que vous pouvez accéder au serveur <code>nginx</code>
+<strong>depuis la VM</strong> à l’aide de la commande</p>
+<pre><code>user@vm$ curl http://localhost</code></pre>
+</blockquote>
+<h2 data-number="1.2" id="accès-au-service-depuis-la-machine-physique"><span class="header-section-number">1.2</span> Accès au service depuis la
+machine physique</h2>
+<p>On souhaite maintenant pouvoir accéder au service qui s’exécute sur
+la <em>machine virtuelle</em> depuis la machine <em>physique</em>.</p>
+<blockquote>
+<p>Expliquer dans vos procédure, pourquoi ce n’est pas possible
+directement.</p>
+</blockquote>
+<p>Pour résoudre ce problème, nous allons nous servir de la fonction
+<em>tunnel</em> de SSH.</p>
+<blockquote>
+<p>Lire la page de manuel <code>ssh(1)</code>, particulièrement l’option
+<code>-L</code>, et trouver une solution pour que l’URL
+<code>http://machine-physique.iutinfo.fr:9090</code> saisie dans le
+navigateur de la <em>machine physique</em> vous permette d’accéder au
+service <code>nginx</code> de votre <em>machine virtuelle</em></p>
+</blockquote>
+<blockquote>
+<p>Adapter le fichier <code>.ssh/config</code> de façon à ne pas avoir à
+utiliser l’option <code>-L</code> systématiquement (voir le manuel
+<code>ssh_config(1)</code>).</p>
+</blockquote>
+<h1 data-number="2" id="installation-de-synapse"><span class="header-section-number">2</span> Installation de Synapse</h1>
+<p>Il est maintenant temps d’installer Synapse, l’implémentation de
+référence pour un serveur Matrix.</p>
+<h2 data-number="2.1" id="installation-du-paquet-sous-debian"><span class="header-section-number">2.1</span> Installation du paquet sous
+Debian</h2>
+<blockquote>
+<p>Suivre les instructions sur la page <a href="https://matrix-org.github.io/synapse/latest/setup/installation.html#matrixorg-packages">dédiée
+à l’installation sous Debian</a></p>
+</blockquote>
+<p>A l’installation, le gestionnaire de paquets vous demande le <em>nom
+de votre instance</em>. Vous devez indiquer
+<code>machine-physique.iutinfo.fr:8008</code>. Attention à bien indiquer
+le port <code>8008</code> et à remplacer <code>machine-physique</code>
+par le nom de votre machine physique (par exemple
+<code>ayou03</code>).</p>
+<p>Le serveur écrira ses messages à destination de l’administrateur (les
+logs) dans le fichier
+<code>/var/log/matrix-synapse/homeserver.log</code>.</p>
+<blockquote>
+<p>La configuration du serveur Synapse se fait dans un fichier au format
+YAML. Vous pouvez installer <code>yamllint</code> qui vous permet de
+vérifier la syntaxe du fichier avant de redémarrer le serveur synapse.
+Cela vous évitera bien des déboires.</p>
+</blockquote>
+<h2 data-number="2.2" id="paramétrage-de-laccès-à-distance"><span class="header-section-number">2.2</span> Paramétrage de l’accès à
+distance</h2>
+<p>Par défaut, synapse <em>écoute</em> uniquement sur l’interface de
+boucle locale. Pour que l’on puisse y accéder depuis l’extérieur de la
+machine virtuelle, il doit <em>écouter</em> également sur l’interface
+située dans le réseau 10.42.0.0/16.</p>
+<blockquote>
+<p>Modifier le fichier de configuration de synapse de façon à ce qu’il
+<em>écoute</em> sur l’interface réseau attachée au réseau 10.42.0.0/16
+en plus de la boucle locale</p>
+</blockquote>
+<h2 data-number="2.3" id="paramétrage-spécifique-pour-une-instance-dans-un-réseau-privé"><span class="header-section-number">2.3</span> Paramétrage spécifique pour une
+instance dans un réseau privé</h2>
+<p>Notre installation est peu commune car votre serveur n’est pas
+accessible depuis internet. En production réelle, on voudrait qu’il le
+soit. Les paramètres par défaut de Synapse considèrent donc que votre
+serveur est accessible de l’extérieur et qu’il ne cherche pas à
+contacter des éléments situés sur un réseau privé. En particulier, on ne
+veut pas que notre serveur contacte d’autres serveurs pour obtenir des
+clés publiques de signatures. On va donc appliquer la documentation en
+affectant la variable de configuration <code>trusted_key_servers</code>
+à <code>[]</code>)</p>
+<pre><code>If the use of a trusted key server has to be deactivated, e.g. in a
+private federation or for privacy reasons, this can be realised by
+setting an empty array (trusted_key_servers: [])</code></pre>
+<h2 data-number="2.4" id="utilisation-dune-base-postgres"><span class="header-section-number">2.4</span> Utilisation d’une base
+Postgres</h2>
+<p>Par défaut, Synapse utilise une base de données au format fichier
+<code>sqlite</code>, ce qui est très bien pour tester, mais pas
+suffisant pour une instance en production.</p>
+<blockquote>
+<p>Trouver dans la documentation les changements à appliquer à la
+configuration pour que votre serveur utilise une base
+<code>postgres</code> et pas un fichier <code>sqlite</code></p>
+</blockquote>
+<p><strong>Attention</strong> : lors de la séance précédente, nous avons
+créé une base de données <code>matrix</code> avec les options de
+création par défaut. Ces options ne conviennent pas à Synapse et il
+refusera de démarrer si vous ne changez rien à votre base de
+données.</p>
+<blockquote>
+<p>Suivre les instructions de la documentation de Synapse pour recréer
+cette base avec les bonnes options (vous devrez au préalable supprimer
+la précédente avec <code>dropdb(1)</code></p>
+</blockquote>
+<blockquote>
+<p>Vérifier que la base postgres a bien été utilisée en regardant le
+contenu de la base <code>matrix</code> après avoir redémarré le serveur
+synapse.</p>
+</blockquote>
+<h2 data-number="2.5" id="création-dutilisateurs"><span class="header-section-number">2.5</span> Création d’utilisateurs</h2>
+<p>Pour créer un utilisateur sur votre serveur, vous devez utiliser le
+script (installé avec le serveur Synapse)
+<code>register_new_matrix_user</code>.</p>
+<blockquote>
+<p>Lire la documentation de Synapse et trouver comment spécifier une clé
+partagée d’enregistrement dans sa configuration.</p>
+</blockquote>
+<blockquote>
+<p>Utiliser cette clé pour créer deux utilisateurs, un pour chaque
+membre de votre binôme.</p>
+</blockquote>
+<h2 data-number="2.6" id="connexion-à-votre-serveur-matrix"><span class="header-section-number">2.6</span> Connexion à votre serveur
+Matrix</h2>
+<p>Pour vous permettre de vous concentrer sur le serveur, nous avons
+déployé un client Element web pour vous à l’adresse <a href="http://tp2.iutinfo.fr:8888/" class="uri">http://tp2.iutinfo.fr:8888/</a>.</p>
+<blockquote>
+<p>Utiliser ce client dans un navigateur de la machine physique et se
+connecter à votre serveur. Attention, pas défaut, le client veut se
+connecter au serveur <code>matrix.org</code>.</p>
+</blockquote>
+<p>Cette étape doit être faite pour les deux utilisateurs (sur deux
+machines physique différentes).</p>
+<blockquote>
+<p>Créer un salon avec un utilisateur et inviter l’autre utilisateur
+dans le salon.</p>
+</blockquote>
+<h2 data-number="2.7" id="activation-de-lenregistrement-des-utilisateurs"><span class="header-section-number">2.7</span> Activation de l’enregistrement
+des utilisateurs</h2>
+<p>Pour l’instant, votre serveur n’accepte pas les nouveaux
+utilisateurs.</p>
+<blockquote>
+<p>Lire la documentation de synapse et activer l’enregistrement de
+nouveaux utilisateurs, sans vérification.</p>
+<p>Créer quelques utilisateurs à l’aide du client element pour
+tester.</p>
+</blockquote>
+<h1 data-number="3" id="note-sur-le-chiffrement"><span class="header-section-number">3</span> Note sur le chiffrement</h1>
+<p>Pour l’instant, tant que la connexion vers synapse est effectuée en
+HTTP (et non en HTTPS), la fédération d’instance est impossible. Il ne
+sera donc pas possible d’accéder à des canaux d’un serveur synapse avec
+un compte créé sur un autre serveur synapse.</p>
+<p>De même, element vous indiquera une erreur à la récupération/création
+de clé, vous pouvez l’ignorer tant que la connexion ne sera pas faite en
+HTTPS.</p>
+<h1 data-number="4" id="changement-de-machine-physique"><span class="header-section-number">4</span> Changement de machine
+physique</h1>
+<p>Durant la SAÉ, vous devrez probablement changer de machine physique
+une ou plusieurs fois.</p>
+<p>À l’installation de Synapse, vous avez renseigné le nom du serveur
+comme étant <code>http://phys.iutinfo.fr:8008</code>. Comme vous l’avez
+peut-être constaté, Synapse vous a indiqué que ce nom ne pouvait pas
+être changé à l’avenir sans avoir à recréer complètement la base de
+données (et donc perdre les données liées à Synapse).</p>
+<p>Dans un déploiement classique, ce n’est pas vraiment un soucis car
+cette URL n’est pas censée changer. Or, dans notre déploiement, cette
+URL correspond à la machine physique que vous utilisez au moment de
+l’installation de Synapse. Si vous changez de machine physique au cours
+de la SAÉ, votre serveur synapse ne sera plus accessible par la même URL
+(car la redirection SSH permettant l’accès au service hébergé sur la VM
+aura changé).</p>
+<p>Synapse se sert de cette information dans les identifiants des
+utilisateurs et des salons de discussion.</p>
+<p>Si vous changez de machine physique vous devrez donc:</p>
+<ol type="1">
+<li>arrêter Synapse</li>
+<li>modifier le fichier
+<code>/etc/matrix-synapse/conf.d/server_name.yml</code> pour mettre la
+nouvelle URL</li>
+<li>détruire et recréer la base de donnée</li>
+<li>recréer les utilisateurs</li>
+<li>redémarrer Synapse</li>
+</ol>
+<p>Vous pouvez même écrire facilement un script shell qui pourra
+effectuer ces modifications automatiquement.</p>
+<blockquote>
+<p>Il est évident que cette procédure n’est pas idéale et ne serait
+jamais à faire dans un vrai déploiement (on perds toutes les données),
+mais dans notre cas, on ne peut pas faire autrement car l’URL change
+pour des raisons de disponibilité des salles de TP, ce qui n’arriverait
+jamais sur un déploiement réel</p>
+</blockquote>
+
+
+</body></html>

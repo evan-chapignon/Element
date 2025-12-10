@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SAÉ B - Déploiement d’une application</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">
+
+h1
+{
+font-size: 1.5em;
+font-weight: bold;
+border-bottom: 1px solid #aaa;
+}
+h2
+{
+color: #333;
+font-size: 1.25em;
+margin-bottom: 1em;
+border-bottom: 1px dotted #aaa;
+}
+h3
+{
+color: #666;
+font-size: 105%;
+}
+@media screen
+{
+*
+{
+background: white;
+color: #2e2e2e;
+font-size: 12pt;
+}
+body
+{
+color: #2e2e2e;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", "Free Sans", clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+width: 70%;
+margin: 2em auto 2em auto;
+padding: 0 2em 0 2em;
+border: 1px solid #e5e5e5;
+border-radius: 4px;
+line-height: 1.5;
+text-align: left;
+letter-spacing: .03rem;
+word-spacing: .1rem;
+text-align: justify;
+}
+a,
+a:link,
+a:visited,
+a:active {
+color: blue;
+text-decoration: none;
+}
+a:hover
+{
+text-decoration: none;
+text-shadow: 1px 1px 2px #ccf;
+}
+code, kbd, pre, samp
+{
+color:#c0341d;
+background-color:#fcedea;
+font-family:"Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace;
+font-size:1em;
+padding: 1px 3px;
+border-radius: 2px;
+}
+code
+{
+white-space: pre-wrap;
+word-break:keep-all;
+}
+pre
+{
+display: block;
+color:#2e2e2e;
+background-color:#fafafa;
+padding: 10px;
+border: 1px solid #e5e5e5;
+border-radius:3px;
+overflow: auto;
+word-break:break-all;
+word-wrap:break-word;
+}
+pre code
+{
+color: inherit;
+background-color:transparent;
+font-size: inherit;
+padding: 0;
+border-radius:0;
+white-space: pre-wrap;
+}
+table a code
+{
+position: relative;
+top:-2px;
+margin-right:3px;
+}
+ul
+{
+padding-left: 2em;
+}
+li p
+{
+margin: 0.3em;
+}
+ul li
+{
+list-style-type: disc;
+}
+blockquote
+{
+border-left: 5px solid red;
+padding-left: 20px;
+}
+}
+@media print
+{
+body
+{
+background: white;
+color: black;
+margin: 0;
+padding: 0;
+font-family: Verdana, Arial, Helvetica, sans-serif;
+font-size: 8pt;
+}
+h1
+{
+clear: both;
+}
+ul
+{
+padding-left: 2em;
+}
+pre
+{
+padding-left: 2em;
+border-left: 1.5px solid black;
+margin-left: 3em;
+}
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SAÉ B - Déploiement d’une application</h1>
+<p class="subtitle">Semaine 4 - Installation et configuration de Element
+Web</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#element-web" id="toc-element-web"><span class="toc-section-number">1</span> Element Web</a></li>
+<li><a href="#reverse-proxy-pour-synapse" id="toc-reverse-proxy-pour-synapse"><span class="toc-section-number">2</span> Reverse proxy pour Synapse</a>
+<ul>
+<li><a href="#introduction-et-choix-dun-reverse-proxy" id="toc-introduction-et-choix-dun-reverse-proxy"><span class="toc-section-number">2.1</span> Introduction et choix d’un reverse
+proxy</a></li>
+<li><a href="#installation-dun-reverse-proxy" id="toc-installation-dun-reverse-proxy"><span class="toc-section-number">2.2</span> Installation d’un reverse
+proxy</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p>N’oubliez pas de prendre des notes en rédigeant des procédures
+détaillées sur tout ce que vous faites.</p>
+</blockquote>
+<h1 data-number="1" id="element-web"><span class="header-section-number">1</span> Element Web</h1>
+<p>Maintenant que vous avez installé Synapse et testé votre serveur à
+l’aide du client <a href="https://github.com/element-hq/element-web/">Element Web</a> que
+nous avons installé pour vous, il est temps d’installer le votre.</p>
+<p>Element Web est un client matrix qui fonctionne uniquement en mode
+web <em>front</em>. Il n’y a donc pas de serveur d’application qui
+<em>exécute</em> Element.</p>
+<p>La distribution d’Element est donc une simple archive contenant des
+fichiers web statiques (html, css, javascript, images…). Pour le rendre
+disponible à un utilisateur il faut donc <em>servir</em> ces fichiers
+grâce à un vrai serveur web.</p>
+<p>De nombreux solutions s’offrent à vous, mais les deux principales
+sont:</p>
+<ul>
+<li><a href="https://nginx.org/">nginx</a></li>
+<li><a href="https://httpd.apache.org/">Apache</a></li>
+</ul>
+<p>Pour réaliser le déploiement d’Element Web, vous pouvez utiliser l’un
+ou l’autre.</p>
+<blockquote>
+<p>Se renseigner sur nginx et apache, faire un choix et le justifier
+dans vos procédures.</p>
+</blockquote>
+<p>Les deux solutions sont parfaitement valable et utilisable. Ici, nous
+souhaitons que vous décidiez de critères de sélection et que vous
+fassiez l’évaluation de chacune des deux solutions selon ces
+critères.</p>
+<blockquote>
+<p>Installer le serveur web que vous avez choisi et le configurer de
+façon à ce que l’application Element soit accessible sur le port 8080
+sur la machine virtuelle.</p>
+</blockquote>
+<blockquote>
+<p>Ajouter une redirection dans votre configuration SSH pour que le
+serveur web soit également accessible sur le port 8080 de la machine
+physique.</p>
+</blockquote>
+<h1 data-number="2" id="reverse-proxy-pour-synapse"><span class="header-section-number">2</span> Reverse proxy pour Synapse</h1>
+<h2 data-number="2.1" id="introduction-et-choix-dun-reverse-proxy"><span class="header-section-number">2.1</span> Introduction et choix d’un
+reverse proxy</h2>
+<p>Dans une configuration de production, on ne fournit pas l’accès à un
+serveur d’application web dynamique directement mais par l’intermédiaire
+d’un vrai serveur web, comme nginx ou apache. Il y a plusieurs raisons à
+cela, en autres:</p>
+<ul>
+<li>un serveur web est plus efficace pour servir le contenu statique
+(html, css, js…) qu’un serveur d’application python (comme dans le cas
+de Synapse) ;</li>
+<li>les serveurs d’application ne gèrent généralement pas le chiffrement
+avec TLS ;</li>
+<li>un vrai serveur web permet de faire de <em>l’hébergement
+mutualisé</em>, c’est à dire servir plusieurs site différents en
+fonction de l’URL qui est utilisée pour y accéder.</li>
+</ul>
+<p>La technique utilisée est celle du <strong>Reverse Proxy</strong>.
+Comme son nom l’indique, il s’agit de faire un proxy <em>inversé</em>.
+Dans le cas des serveurs proxy que vous connaissez, il s’agit d’un
+serveur unique que le navigateur utilise pour accéder à l’ensemble du
+web.</p>
+<p>Dans le cas d’un <em>reverse proxy</em>, ce dernier agit comme un
+aiguilleur qui, en fonction de la requête d’un client, va rediriger
+celle-ci vers un serveur capable de la traiter. Il est généralement le
+seul à être accessible par un navigateur et est le seul à pouvoir se
+connecter aux différents serveurs capable de traiter les requêtes.</p>
+<p>Il agit donc comme un aiguilleur mais également comme un élément de
+sécurité qui va contrôler l’accès aux serveurs qui traitent réellement
+la requête.</p>
+<blockquote>
+<p>Se renseigner sur la notion de reverse proxy et trouver quelques
+logiciels capable d’agir comme tels (au moins <strong>3</strong>). Comme
+précédemment, il s’agit de décider de critères de sélection et d’évaluer
+les différentes solutions avant de choisir celui que vous
+utiliserez.</p>
+</blockquote>
+<h2 data-number="2.2" id="installation-dun-reverse-proxy"><span class="header-section-number">2.2</span> Installation d’un reverse
+proxy</h2>
+<p>Pour installer le reverse proxy que vous avez choisi, vous devrez
+créer une nouvelle machine virtuelle. Voici les paramètres importants
+pour cette machine virtuelle:</p>
+<ul>
+<li>nom: <code>rproxy</code></li>
+<li>adresse ip: <code>10.42.xx.2</code></li>
+</ul>
+<p>Elle devra, comme la machine virtuelle <code>matrix</code> être
+accessible en SSH.</p>
+<blockquote>
+<p>Sur cette nouvelle machine virtuelle, installer un reverse proxy qui
+écoute sur le port 80 et redirige toutes les requêtes vers le serveur
+matrix (et donc vers 10.42.xx.1 en port 8008).</p>
+</blockquote>
+<p>Pour l’instant, il ne vous est pas demandé de mettre en place du
+chiffrement, juste d’effectuer un transfert de requête en clair.</p>
+<blockquote>
+<p>Modifier les paramètres de redirection SSH pour que le serveur matrix
+<strong>ne soit plus accessible directement</strong> sur le port 8008 de
+la machine physique mais que ça soit le reverse proxy qui soit
+accessible (sur le port 9090 de la machine physique).</p>
+</blockquote>
+
+
+</body></html>
