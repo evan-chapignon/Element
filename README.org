@@ -419,3 +419,40 @@ systemctl restart matrix-synapse
 #+end_src
 
 On teste la création de nouveaux utilisateurs depuis Element.
+
+* Semaine 4 - Installation et configuration de Element Web
+
+** Element Web
+
+*** Introduction et choix d’un reverse proxy
+
+Logiciels capables d’agir comme reverse proxy :
+ * Ngnix
+ * Traefik
+ * Apache HTTP Server
+ * HAProxy
+ * Caddy
+
+ Le choix d’un reverse proxy dépend principalement de trois aspects : *la performance, la sécurité et la facilité d’exploitation*. Il doit pouvoir gérer efficacement un grand nombre de connexions, offrir une configuration simple à maintenir et prendre en charge le chiffrement *TLS*. Sa capacité à *router intelligemment les requêtes*, à protéger les serveurs internes et à s’intégrer facilement dans l’environnement existant (Docker, Kubernetes, services dynamiques…) est également déterminante. Enfin, la disponibilité de la documentation, la communauté, et la *consommation de ressources* complètent les critères essentiels pour sélectionner la solution la plus adaptée.
+
+**** Nginx
+
+Nginx est très performant et léger, idéal pour gérer un grand nombre de connexions et servir du contenu statique. La configuration est assez simple et il est largement utilisé en production. Il excelle comme reverse proxy classique mais reste surtout statique : il ne détecte pas automatiquement les services.
+
+**** Traefik
+
+Traefik est conçu pour les environnements modernes (Docker, Kubernetes). Il configure automatiquement les routes, gère Let’s Encrypt nativement et s’adapte très bien aux architectures dynamiques. Il est un peu moins performant que Nginx pour le statique, mais bien plus automatisé.
+
+**** Apache HTTP Server
+
+Apache est très flexible grâce à ses nombreux modules et reste une solution robuste et mature. Cependant, il est moins performant que Nginx dans un rôle purement reverse proxy et consomme plus de ressources. Il est intéressant surtout si l’infrastructure utilise déjà Apache.
+
+*** Choix retenu
+
+Au regard des besoins de Synapse et d’Element Web, nous retenons Nginx comme reverse proxy.
+Il offre le meilleur compromis entre performance, stabilité, simplicité de configuration et compatibilité avec les recommandations officielles de l’écosystème Matrix. C’est la solution la plus adaptée pour un serveur Matrix en production.
+
+** Reverse proxy pour Synapse
+
+
+
