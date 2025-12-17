@@ -119,7 +119,7 @@ Ensuite, on ajoute les paquets nécessaires : tree, less, rsync
 et un éditeur de texte adapté :
 
 #+begin_src sh
-apt update && apt full-upgrade && apt install tree less rsync emacs
+  # apt update && apt full-upgrade && apt install tree less rsync emacs
 #+end_src
 
 * Finalité
@@ -198,14 +198,44 @@ Après avoir lu le ~man sudo~, le ~man createuser~ et le ~man createdb~, on peut
 commandes :
 
 #+begin_src sh
-  $ sudo -u postgresql createuser --pwprompt matrix
+  $ sudo -u postgres createuser --pwprompt matrix
   $ sudo -u postgres createdb --owner=matrix matrix
 #+end_src
 
 Afin de créer un user matrix dans postgresql ainsi qu'une base du même
 nom.
 
-*** Q5
+Puis on crée une table, y insère des données et on fait quelques
+SELECT, pour ça, on insère dans un fichier ~test.sql~
+
+#+begin_src sql
+  CREATE TABLE test (
+  id SERIAL PRIMARY KEY,
+  nom TEXT NOT NULL,
+  version INT
+  );
+
+  INSERT INTO test (nom, version) VALUES ('Synapse', 1);
+  INSERT INTO test (nom, version) VALUES ('Emacs', 30);
+  INSERT INTO test (nom, version) VALUES ('Element', 42);
+
+  SELECT * FROM test;
+
+  SELECT nom FROM test WHERE version > 1;
+#+end_src
+
+Ensuite, on se connecte ensuite à la table avec le mot de passe "matrix".
+
+#+begin_src sh
+  $ psql -h localhost -U matrix -d matrix
+#+end_src
+
+Et on exécute le fichier avant de quitter l'environnement postgres.
+
+#+begin_src sh
+  matrix=> \i test.sql
+  matrix=> \q
+#+end_src
 
 * Semaine 3 - Installation et configuration de Synapse
 
