@@ -447,7 +447,7 @@ Nginx est recommandé pour Element Web car il est plus rapide, plus léger et si
 *** Installation et configuration de Nginx sur port 8080
 
 **** a) Installer Nginx
-#+BEGIN_SRC bash
+#+BEGIN_SRC sh
 sudo apt update
 sudo apt install nginx -y
 #+END_SRC
@@ -471,7 +471,7 @@ server {
 
 Activer la configuration et recharger Nginx :
 
-#+BEGIN_SRC bash
+#+BEGIN_SRC sh
 sudo ln -s /etc/nginx/sites-available/element-web /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
@@ -482,16 +482,9 @@ Placez les fichiers d’Element Web dans /var/www/element-web.
 *** Redirection SSH pour accès depuis la machine physique
 Pour que le serveur sur la VM soit accessible sur le port 8080 de votre machine physique, utilisez le port forwarding SSH :
 
-#+BEGIN_SRC bash
-ssh -L 8080:localhost:8080 utilisateur@IP_VM
+#+BEGIN_SRC sh
+ssh -J prenom.nom.etu@dattier.iutinfo.fr -L 8080:10.42.143.1:8080 user@ip-vm
 #+END_SRC
-
-- 8080 à gauche : port local sur votre machine physique  
-- localhost:8080 à droite : port sur la VM où Nginx écoute  
-- IP_VM : adresse IP de votre machine virtuelle  
-
-Ensuite, ouvrez votre navigateur sur http://localhost:8080 depuis la machine physique pour accéder à Element Web.
-
 
 
 ** Reverse proxy pour Synapse
@@ -524,9 +517,4 @@ Apache est très flexible grâce à ses nombreux modules et reste une solution r
 Au regard des besoins de Synapse et d’Element Web, nous retenons Nginx comme reverse proxy.
 Il offre le meilleur compromis entre performance, stabilité, simplicité de configuration et compatibilité avec les recommandations officielles de l’écosystème Matrix. C’est la solution la plus adaptée pour un serveur Matrix en production.
 
-*** Installation d’un reverse proxy
-
-
-
-
-
+*** Installation d'unInstallation d’un reverse proxy
