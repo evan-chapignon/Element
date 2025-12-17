@@ -547,4 +547,89 @@ Apache est très flexible grâce à ses nombreux modules et reste une solution r
 Au regard des besoins de Synapse et d’Element Web, nous retenons Nginx comme reverse proxy.
 Il offre le meilleur compromis entre performance, stabilité, simplicité de configuration et compatibilité avec les recommandations officielles de l’écosystème Matrix. C’est la solution la plus adaptée pour un serveur Matrix en production.
 
-*** Installation d'unInstallation d’un reverse proxy
+*** Installation d’un reverse proxy
+
+**** a) Création de la machine virtuelle reverse proxy
+
+Une nouvelle machine virtuelle est créée avec les paramètres suivants :
+
+- Nom : rproxy
+- Adresse IP : 10.42.xx.2
+- Accès SSH fonctionnel
+
+Cette machine sera le seul point d’entrée HTTP vers le serveur Matrix.
+
+**** b) Installation de Nginx sur la machine rproxy
+
+Mettre à jour le système et installer Nginx :
+
+#+BEGIN_SRC sh
+sudo apt update
+sudo apt install nginx -y
+#+END_SRC
+
+Vérifier que Nginx est bien actif :
+
+#+BEGIN_SRC sh
+sudo systemctl status nginx
+#+END_SRC
+
+**** c) Configuration du reverse proxy vers Synapse
+
+Créer un fichier de configuration Nginx dédié au reverse proxy :
+
+#+BEGIN_SRC sh
+sudo nano /etc/nginx/sites-available/matrix-rproxy
+#+END_SRC
+
+Ajouter la configuration suivante :
+
+#+BEGIN_SRC nginx
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://10.42.xx.1:8008;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+#+END_SRC
+
+**** d) Activation de la configuration
+
+Activer le site et désactiver la configuration par défaut :
+
+#+BEGIN_SRC sh
+sudo ln -s /etc/nginx/sites-available/matrix-rproxy /etc/nginx/sites-enabled/
+sudo rm /etc/nginx/sites-enabled/default
+#+END_SRC
+
+Tester la configuration et recharger Nginx :
+
+#+BEGIN_SRC sh
+sudo nginx -t
+sudo systemctl reload nginx
+#+END_SRC
+
+À ce stade, toute requête HTTP reçue sur le port 80 de la machine rproxy est automatiquement redirigée vers le serveur Matrix sur le port 8008.
+
+**** e) Redirection SSH depuis la machine physique
+
+L’accès direct au serveur Matrix sur le port 8008 est supprimé.  
+Désormais, seul le reverse proxy est accessible depuis la machine physique.
+
+Configurer une redirection SSH vers le port 80 du reverse proxy, exposé en local sur le port 9090 :
+
+#+BEGIN_SRC sh
+ssh -J prenom.nom.etu@dattier.iutinfo.fr -L 9090:10.42.xx.2:80 user@ip-rproxy
+#+END_SRC
+
+L’accès au serveur Matrix se fait maintenant via :
+
+http://localhost:9090
+
+Le reverse proxy agit comme point d’entrée unique, améliorant la sécurité et préparant l’ajout futur du chiffrement TLS.
