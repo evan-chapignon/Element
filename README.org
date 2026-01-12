@@ -633,3 +633,68 @@ L’accès au serveur Matrix se fait maintenant via :
 http://localhost:9090
 
 Le reverse proxy agit comme point d’entrée unique, améliorant la sécurité et préparant l’ajout futur du chiffrement TLS.
+
+* Semaine 5 - Migration vers l'architecture finale
+
+** Motivations
+
+A l'issue des semaines précédentes, notre déploiement repose sur une architecture fonctionnelle mais encore simplifée.
+Les différents services ne sont pas encore disposés comme ils le seraient dans un contexte de production.
+L'objectif de cette semaine est donc de migrer vers une architecture plus réaliste, en séparant :
+
+- La machine physique (point d'entrée)
+- La machine virtuelle (hébergement des services)
+- Les services applicatifs (Synapse, base de données, serveur HTTP)
+
+Cette migration permet une meilleure lisibilité de l'architecture, une séparation claire des rôles, et une base plus proche d'un déploiement réel.
+
+** Description de l'architecture finale
+
+L'architecture finale repose sur le principe suivant :
+
+- La machine physique est le seul point d'entrée depuis le réseau de l'IUT
+- La machine virtuelle héberge les services applicatifs Synapse, PostgreSQL, nginx
+- L'accès aux services de la VM se fait exclusivement via des tunnels SSH depuis la machine physique
+
+Les flux réseau sont organisés comme suit; le navigateur de la machine physique accède aux services HTTP, les ports sont redirigés localement grâce à SSH, et aucun service de la VM n'est ainsi exposé directement sur le réseau de l'IUT.
+
+Cette organisation correspond au schéma fourni dans le sujet.
+
+** Adaptation de l'accès aux services HTTP
+
+Les services HTTP (nginx, Synapse) continuent d'écouter sur les ports internes de la machine virtuelle.
+
+L'accès depuis la machine physique est assuré par des tunnels SSH persistants, définis dans le fichier =~/.ssh/config=.
+
+Exemple de configuration :
+
+#+begin_src
+Host vm-matrix
+HostName ip-vm
+User user
+ProxyJump prenom.nom.etu@dattier.iutinfo.fr
+LocalForward 8008 10.42.xxx.1:8008
+LocalForward 80 10.42.xxx.1:80
+#+end_src
+
+Ainsi:
+
+- le port 8008 de la machine physique redirige vers Synapse
+- le port 80 de la machine physique redirige vers nginx
+
+Cette configuration permet d'accéder aux services sans modifier leur configuration interne.
+
+** Vérification du bon fonctionnement
+
+Après mise en place de l'architecture finale, plusieurs vérifications sont effectuées :
+
+- Accès à nginx depuis la machine physique
+- Accès à Synapse via le client Element
+- Connexion des utilisateurs existants
+- Accès à la base de données PostgreSQL par Synapse
+
+Les services fonctionnent de manière identique à l'architecture précédente, tout en respectant une séparation plus propre des rôles.
+
+** Conclusion de la migration
+
+La migration vers l'architecture finale permet d'obtenir un déploiement plus proche d'un cas réel, tout en respectant les contraintes imposées par l'environnement de TP.
