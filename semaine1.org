@@ -1,0 +1,232 @@
+#+TITLE: SAÉ 3.03 – Déploiement d’une application – Semaine 1
+#+AUTHOR: Evan, Sewan, Jonas
+#+DATE: 2026
+
+* Semaine 1 – Présentation générale et mise en place
+
+L’objectif de cette semaine est d’obtenir un environnement stable et reproductible :
+- accès au serveur de virtualisation (=dattier=),
+- mise en place d’une authentification SSH par clé,
+- création d’une VM (=matrix=),
+- configuration réseau statique,
+- installation des outils de base,
+- configuration d’accès simplifiée depuis la machine physique (ProxyJump / alias).
+
+** Connexion au serveur
+
+Le serveur de virtualisation de l’IUT est :
+
+- =dattier.iutinfo.fr=
+
+*** Méthode 1 : sans clé SSH
+
+Selon le poste, la commande varie légèrement.
+
+Sur les machines de l’IUT :
+
+#+begin_src sh
+ssh -X dattier.iutinfo.fr
+#+end_src
+
+Sur une machine personnelle (eduroam) :
+
+#+begin_src sh
+ssh -X prenom.nom.etu@dattier.iutinfo.fr
+#+end_src
+
+*Pourquoi l’option ~-X~ ?*
+Elle active le *X11 forwarding*. Sur ce TP, c’est utile notamment pour les outils qui ouvrent une fenêtre (ex: console graphique de VM via =vmiut console= selon les postes).
+
+*** Méthode 2 : avec une clé SSH (recommandé)
+
+L’authentification par clé évite de retaper le mot de passe à chaque connexion et est plus fiable.
+
+**** Génération de la clé
+
+Sur la machine physique :
+
+#+begin_src sh
+cd ~/.ssh
+ssh-keygen
+#+end_src
+
+Exemple d’exécution (à adapter) :
+
+#+begin_example
+Generating public/private ed25519 key pair.
+Enter file in which to save the key: matrix
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in matrix
+Your public key has been saved in matrix.pub
+#+end_example
+
+**** Copie de la clé sur dattier
+
+#+begin_src sh
+ssh-copy-id -i ~/.ssh/matrix prenom.nom.etu@dattier.iutinfo.fr
+#+end_src
+
+Test :
+
+#+begin_src sh
+ssh -i ~/.ssh/matrix prenom.nom.etu@dattier.iutinfo.fr
+#+end_src
+
+**** Erreur fréquente : “Too many authentication failures”
+
+Si plusieurs clés sont chargées, =ssh-copy-id= peut échouer.
+
+Solution :
+
+#+begin_src sh
+ssh-copy-id \
+  -o IdentitiesOnly=yes \
+  -o PubkeyAuthentication=no \
+  -i ~/.ssh/matrix.pub \
+  prenom.nom.etu@dattier.iutinfo.fr
+#+end_src
+
+** Paramétrage de la VM
+
+*** Création et démarrage
+
+Sur =dattier= :
+
+#+begin_src sh
+vmiut creer matrix
+vmiut demarrer matrix
+#+end_src
+
+On vérifie que la VM existe :
+
+#+begin_src sh
+vmiut lister
+#+end_src
+
+*** Accès à la console
+
+#+begin_example
+vmiut console matrix
+#+end_example
+
+Identifiants par défaut (souvent) :
+- root / root
+
+Si la console ne s’ouvre pas (erreur X11), se reconnecter à dattier avec ~ssh -X~.
+
+** Configuration du réseau (IP statique)
+
+Par défaut, l’IP peut être dynamique. On fixe une IP statique pour éviter que tout casse à chaque redémarrage.
+
+Sur la VM (=matrix=), éditer :
+
+- =/etc/network/interfaces=
+
+#+begin_src sh
+nano /etc/network/interfaces
+#+end_src
+
+Exemple de configuration (adapter le =xx= du groupe) :
+
+#+begin_src conf
+auto lo
+iface lo inet loopback
+
+allow-hotplug enp0s3
+iface enp0s3 inet static
+    address 10.42.xx.1/16
+    gateway 10.42.0.1
+    dns-nameservers 10.42.0.1
+    pre-up /usr/bin/sleep 5
+#+end_src
+
+*Remarque :* le =pre-up sleep 5= évite certains soucis au démarrage (interface pas prête).
+
+*** DNS (si nécessaire)
+
+Selon l’image Debian, =/etc/resolv.conf= peut être écrasé. Si besoin, définir au minimum :
+
+#+begin_src conf
+nameserver 10.42.0.1
+#+end_src
+
+*** Appliquer les changements
+
+Sur la VM :
+
+#+begin_src sh
+ifdown enp0s3 || true
+ifup enp0s3
+ip a
+ip route
+ping -c 2 10.42.0.1
+ping -c 2 1.1.1.1
+#+end_src
+
+Si =ifdown= répond “not configured”, ce n’est pas bloquant : on peut faire :
+
+#+begin_src sh
+systemctl restart networking
+#+end_src
+
+** Gestion des paquets (outils de base)
+
+Sur la VM :
+
+#+begin_src sh
+apt update
+apt full-upgrade -y
+apt install -y tree less rsync curl vim
+#+end_src
+
+(=vim= peut être remplacé par =emacs= selon vos habitudes)
+
+** Finalité : simplifier les connexions (machine physique)
+
+L’objectif est de pouvoir faire =ssh vm= sans retaper toute la chaîne.
+
+*** Configuration ~/.ssh/config (ProxyJump)
+
+Sur la machine physique :
+
+#+begin_src sh
+nano ~/.ssh/config
+#+end_src
+
+Ajouter :
+
+#+begin_src conf
+Host virt
+    HostName dattier.iutinfo.fr
+    User prenom.nom.etu
+    ForwardAgent yes
+
+Host vm
+    HostName 10.42.xx.1
+    User user
+    ProxyJump virt
+#+end_src
+
+Test :
+
+#+begin_src sh
+ssh vm
+#+end_src
+
+*** Alias (optionnel)
+
+Dans =~/.bashrc= ou équivalent :
+
+#+begin_src sh
+alias virt='ssh virt'
+alias vm='ssh vm'
+#+end_src
+
+** Fin de séance : arrêt propre
+
+Sur =dattier= :
+
+#+begin_src sh
+vmiut arreter matrix
+#+end_src

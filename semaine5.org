@@ -1,0 +1,129 @@
+#+TITLE: SAÉ 3.03 – Déploiement d’une application – Semaine 5
+#+AUTHOR: Evan, Sewan, Jonas
+#+DATE: 2026
+
+* Semaine 5 – Migration vers l’architecture finale (tunnels + séparation claire)
+
+Objectifs :
+- consolider l’architecture finale demandée,
+- documenter clairement les flux réseau,
+- fiabiliser les accès (tunnels persistants + noms d’hôtes),
+- vérifier le bon fonctionnement (nginx, synapse, element, postgres),
+- s’assurer que rien n’est exposé “par accident”.
+
+** Motivations
+
+Après les semaines précédentes, on dispose d’un déploiement fonctionnel.
+Cependant, on veut une architecture :
+- plus lisible,
+- plus proche d’un déploiement réel,
+- où la machine physique n’expose pas directement les services internes,
+- et où un point d’entrée contrôlé existe (=rproxy=).
+
+** Description de l’architecture finale
+
+Machines :
+- machine physique (poste IUT) : seul point d’entrée “utilisateur”
+- VM =matrix= : Synapse + PostgreSQL + Element Web (serveur web :8080)
+- VM =rproxy= : reverse proxy HTTP (port 80) vers Synapse
+
+Réseau :
+- VMs en =10.42.xx.0/16=
+- accès public via tunnels SSH (depuis machine physique)
+
+Schéma logique :
+
+#+begin_example
+Navigateur (machine physique)
+  |  localhost:8080  -> Element (VM matrix:8080)  [tunnel SSH]
+  |
+  |  localhost:9090  -> rproxy (VM rproxy:80) -> Synapse (VM matrix:8008)
+  |
+SSH (ProxyJump) -> dattier -> VMs
+#+end_example
+
+** Accès aux services HTTP via ~/.ssh/config
+
+On centralise tous les tunnels dans =~/.ssh/config= pour éviter les commandes longues et réduire les erreurs.
+
+*** Configuration recommandée
+
+#+begin_src conf
+Host virt
+    HostName dattier.iutinfo.fr
+    User prenom.nom.etu
+
+# Administration VM matrix (Element + maintenance)
+Host vm-matrix
+    HostName 10.42.xx.1
+    User user
+    ProxyJump virt
+    LocalForward 8080 localhost:8080
+
+# Point d'entrée applicatif (Synapse via reverse proxy)
+Host vm-rproxy
+    HostName 10.42.xx.2
+    User user
+    ProxyJump virt
+    LocalForward 9090 localhost:80
+#+end_src
+
+*** Utilisation
+
+#+begin_src sh
+ssh vm-matrix
+# garde le tunnel 8080 ouvert
+
+# dans un autre terminal :
+ssh vm-rproxy
+# garde le tunnel 9090 ouvert
+#+end_src
+
+** Vérifications de bon fonctionnement
+
+*** Vérifier Element
+
+Sur la machine physique :
+
+- Ouvrir : =http://localhost:8080=
+
+Element doit se charger (page de connexion / inscription).
+
+*** Vérifier Synapse via reverse proxy
+
+Sur la machine physique :
+
+#+begin_src sh
+curl http://localhost:9090/_matrix/client/versions
+#+end_src
+
+On doit obtenir un JSON listant des versions. Cela prouve :
+- tunnel SSH OK,
+- nginx reverse proxy OK,
+- Synapse OK.
+
+*** Vérifier la connexion Element -> Synapse
+
+Dans Element :
+- homeserver : =http://localhost:9090=
+- créer un utilisateur (si l’inscription est ouverte) ou se connecter avec un utilisateur existant
+
+*** Vérifier PostgreSQL côté Synapse
+
+Sur la VM matrix :
+
+#+begin_src sh
+sudo -u postgres psql matrix -c "SELECT count(*) FROM users;"
+#+end_src
+
+On doit obtenir un résultat numérique (même 0 si pas d’utilisateurs).
+
+** Conclusion
+
+Cette migration finalise une architecture propre :
+- le point d’entrée applicatif est assuré par =rproxy=,
+- l’accès aux services internes se fait par tunnels SSH documentés,
+- Element est fourni via un serveur web sur port dédié,
+- PostgreSQL est utilisé par Synapse via configuration stable.
+
+Cette organisation respecte les contraintes du réseau de TP tout en restant proche d’une architecture réaliste.

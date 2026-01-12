@@ -1,0 +1,516 @@
+#+TITLE: SAÉ 3.03 – Déploiement d’une application – Semaine 3
+#+AUTHOR: Evan, Sewan, Jonas
+#+DATE: 2026
+
+* Semaine 3 – Installation et configuration de Synapse
+
+Objectifs :
+- valider l’accès HTTP dans la VM,
+- rendre un service de la VM accessible depuis la machine physique via tunnel SSH,
+- installer Synapse,
+- configurer Synapse pour PostgreSQL,
+- créer les premiers utilisateurs et tester via un client.
+
+** Accès à un service HTTP sur la VM
+
+*** Installer nginx
+
+Sur la VM :
+
+#+begin_src sh
+sudo apt update
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+systemctl status nginx --no-pager
+#+end_src
+
+*** Installer curl et tester nginx localement
+
+#+begin_src sh
+sudo apt install -y curl
+curl -I http://localhost
+#+end_src
+
+Résultat attendu : code HTTP 200.
+
+** Accès au service depuis la machine physique (tunnel SSH)
+
+*** Pourquoi l’accès direct est impossible ?
+
+La VM est dans un réseau privé (=10.42.0.0/16=) : les services écoutant sur la VM ne sont pas accessibles directement depuis le reste du réseau IUT.
+La solution est de créer un *tunnel SSH* depuis la machine physique.
+
+*** Utilisation de l’option -L (port forwarding)
+
+Depuis la machine physique (si alias =vm= configuré) :
+
+#+begin_src sh
+ssh -L 9090:localhost:80 vm
+#+end_src
+
+Ensuite, sur la machine physique :
+
+#+begin_example
+http://localhost:9090
+#+end_example
+
+redirige vers =http://localhost:80= dans la VM (donc nginx).
+
+*** Automatiser dans ~/.ssh/config
+
+Dans =~/.ssh/config= (machine physique), on peut ajouter :
+
+#+begin_src conf
+Host vm
+    HostName 10.42.xx.1
+    User user
+    ProxyJump virt
+    LocalForward 9090 localhost:80
+#+end_src
+
+Test :
+
+#+begin_src sh
+ssh vm
+#+end_src
+
+** Installation de Synapse
+
+*** Installation du paquet Debian
+
+#+begin_src sh
+sudo apt install -y matrix-synapse-py3
+#+end_src
+
+Pendant l’installation, on vous demande le =server_name= (nom logique Matrix).
+Exemple attendu dans la SAÉ (adapter à votre poste physique) :
+
+#+begin_example
+machine-physique.iutinfo.fr:8008
+#+end_example
+
+Logs principaux :
+
+- =/var/log/matrix-synapse/homeserver.log=
+
+*** Installer yamllint (utile pour éviter les erreurs YAML)
+
+#+begin_src sh
+sudo apt install -y yamllint
+#+end_src
+
+** Configurer l’écoute réseau de Synapse
+
+Par défaut, Synapse écoute en local.
+On veut l’exposer dans le réseau privé (=10.42.xx.1=) et via tunnel.
+
+Fichier (Debian) :
+
+- =/etc/matrix-synapse/homeserver.yaml=
+- + des fragments dans =/etc/matrix-synapse/conf.d/=
+
+*** Exemple de bloc listeners correct
+
+Dans =homeserver.yaml=, la structure doit être une *liste* (attention indentation).
+
+#+begin_src yaml
+listeners:
+  - port: 8008
+    bind_addresses: ["127.0.0.1", "10.42.xx.1"]
+    type: http
+    tls: false
+    resources:
+      - names: [client, federation]
+#+end_src
+
+*Pièges fréquents :*
+- écrire =ressources= au lieu de =resources=
+- casser l’indentation (Synapse ne démarre plus)
+- mettre =listeners:= puis des champs sans tiret (liste)
+
+Après modification :
+
+#+begin_src sh
+sudo systemctl restart matrix-synapse
+sudo systemctl status matrix-synapse --no-pager
+#+end_src
+
+** Paramétrage réseau privé : trusted_key_servers
+
+Sur un réseau privé de TP, on désactive la fédération publique :
+
+#+begin_src yaml
+trusted_key_servers: []
+#+end_src
+
+(Important : ça doit être une *liste*, pas vide/None.)
+
+** Utilisation de PostgreSQL (au lieu de SQLite)
+
+Synapse utilise SQLite par défaut. On bascule sur PostgreSQL.
+
+*** (Option simple) repartir sur une base PostgreSQL neuve
+
+1) Stop Synapse :
+
+#+begin_src sh
+sudo systemctl stop matrix-synapse
+#+end_src
+
+2) (Re)créer la base proprement si nécessaire :
+
+#+begin_src sh
+sudo -u postgres dropdb matrix || true
+sudo -u postgres createdb \
+  --encoding=UTF8 \
+  --locale=C \
+  --template=template0 \
+  --owner=matrix \
+  matrix
+#+end_src
+
+3) Modifier la section =database= dans =homeserver.yaml= :
+
+#+begin_src yaml
+database:
+  name: psycopg2
+  args:
+    user: matrix
+    password: "VOTRE_MDP"
+    database: matrix
+    host: /var/run/postgresql
+#+end_src
+
+4) Vérifier pg_hba.conf (scram) et redémarrer Postgres si modifié :
+
+#+begin_src sh
+sudo systemctl restart postgresql
+#+end_src
+
+5) Redémarrer Synapse :
+
+#+begin_src sh
+sudo systemctl start matrix-synapse
+sudo systemctl status matrix-synapse --no-pager
+#+end_src
+
+*** Validation côté PostgreSQL
+
+#+begin_src sh
+sudo -u postgres psql matrix -c "\dt"
+#+end_src
+
+On doit voir *beaucoup* de tables : c’est bon signe (Synapse a initialisé son schéma).
+
+** Création d’utilisateurs
+
+*** Via clé partagée (CLI)
+
+Dans =homeserver.yaml= :
+
+#+begin_src yaml
+registration_shared_secret: "votre_cle_partagee"
+#+end_src
+
+Redémarrer :
+
+#+begin_src sh
+sudo systemctl restart matrix-synapse
+#+end_src
+
+Créer un utilisateur :
+
+#+begin_src sh
+register_new_matrix_user -c /etc/matrix-synapse/homeserver.yaml http://localhost:8008
+#+end_src
+
+*** Connexion via Element (client fourni)
+
+Client mis à disposition (selon consigne locale) :
+
+#+begin_example
+http://element.iutinfo.fr:8888/
+#+end_example
+
+On met comme homeserver (si tunnel 8008 exposé localement plus tard) :
+- =http://localhost:8008=
+ou si vous utilisez directement le nom du poste :
+- =http://machine-physique.iutinfo.fr:8008=
+
+** Activation de l’inscription publique (sans vérification)
+
+Dans =/etc/matrix-synapse/conf.d/registration.yaml= (recommandé) :
+
+#+begin_src sh
+sudo nano /etc/matrix-synapse/conf.d/registration.yaml
+#+end_src
+
+Contenu :
+
+#+begin_src yaml
+enable_registration: true
+enable_registration_without_verification: true
+#+end_src
+
+Redémarrage :
+
+#+begin_src sh
+sudo systemctl restart matrix-synapse
+#+end_src
+
+
+* Semaine 3 – Installation et configuration de Synapse
+
+Objectifs :
+- valider l’accès HTTP dans la VM,
+- rendre un service de la VM accessible depuis la machine physique via tunnel SSH,
+- installer Synapse,
+- configurer Synapse pour PostgreSQL,
+- créer les premiers utilisateurs et tester via un client.
+
+** Accès à un service HTTP sur la VM
+
+*** Installer nginx
+
+Sur la VM :
+
+#+begin_src sh
+sudo apt update
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+systemctl status nginx --no-pager
+#+end_src
+
+*** Installer curl et tester nginx localement
+
+#+begin_src sh
+sudo apt install -y curl
+curl -I http://localhost
+#+end_src
+
+Résultat attendu : code HTTP 200.
+
+** Accès au service depuis la machine physique (tunnel SSH)
+
+*** Pourquoi l’accès direct est impossible ?
+
+La VM est dans un réseau privé (=10.42.0.0/16=) : les services écoutant sur la VM ne sont pas accessibles directement depuis le reste du réseau IUT.
+La solution est de créer un *tunnel SSH* depuis la machine physique.
+
+*** Utilisation de l’option -L (port forwarding)
+
+Depuis la machine physique (si alias =vm= configuré) :
+
+#+begin_src sh
+ssh -L 9090:localhost:80 vm
+#+end_src
+
+Ensuite, sur la machine physique :
+
+#+begin_example
+http://localhost:9090
+#+end_example
+
+redirige vers =http://localhost:80= dans la VM (donc nginx).
+
+*** Automatiser dans ~/.ssh/config
+
+Dans =~/.ssh/config= (machine physique), on peut ajouter :
+
+#+begin_src conf
+Host vm
+    HostName 10.42.xx.1
+    User user
+    ProxyJump virt
+    LocalForward 9090 localhost:80
+#+end_src
+
+Test :
+
+#+begin_src sh
+ssh vm
+#+end_src
+
+** Installation de Synapse
+
+*** Installation du paquet Debian
+
+#+begin_src sh
+sudo apt install -y matrix-synapse-py3
+#+end_src
+
+Pendant l’installation, on vous demande le =server_name= (nom logique Matrix).
+Exemple attendu dans la SAÉ (adapter à votre poste physique) :
+
+#+begin_example
+machine-physique.iutinfo.fr:8008
+#+end_example
+
+Logs principaux :
+
+- =/var/log/matrix-synapse/homeserver.log=
+
+*** Installer yamllint (utile pour éviter les erreurs YAML)
+
+#+begin_src sh
+sudo apt install -y yamllint
+#+end_src
+
+** Configurer l’écoute réseau de Synapse
+
+Par défaut, Synapse écoute en local.
+On veut l’exposer dans le réseau privé (=10.42.xx.1=) et via tunnel.
+
+Fichier (Debian) :
+
+- =/etc/matrix-synapse/homeserver.yaml=
+- + des fragments dans =/etc/matrix-synapse/conf.d/=
+
+*** Exemple de bloc listeners correct
+
+Dans =homeserver.yaml=, la structure doit être une *liste* (attention indentation).
+
+#+begin_src yaml
+listeners:
+  - port: 8008
+    bind_addresses: ["127.0.0.1", "10.42.xx.1"]
+    type: http
+    tls: false
+    resources:
+      - names: [client, federation]
+#+end_src
+
+*Pièges fréquents :*
+- écrire =ressources= au lieu de =resources=
+- casser l’indentation (Synapse ne démarre plus)
+- mettre =listeners:= puis des champs sans tiret (liste)
+
+Après modification :
+
+#+begin_src sh
+sudo systemctl restart matrix-synapse
+sudo systemctl status matrix-synapse --no-pager
+#+end_src
+
+** Paramétrage réseau privé : trusted_key_servers
+
+Sur un réseau privé de TP, on désactive la fédération publique :
+
+#+begin_src yaml
+trusted_key_servers: []
+#+end_src
+
+(Important : ça doit être une *liste*, pas vide/None.)
+
+** Utilisation de PostgreSQL (au lieu de SQLite)
+
+Synapse utilise SQLite par défaut. On bascule sur PostgreSQL.
+
+*** (Option simple) repartir sur une base PostgreSQL neuve
+
+1) Stop Synapse :
+
+#+begin_src sh
+sudo systemctl stop matrix-synapse
+#+end_src
+
+2) (Re)créer la base proprement si nécessaire :
+
+#+begin_src sh
+sudo -u postgres dropdb matrix || true
+sudo -u postgres createdb \
+  --encoding=UTF8 \
+  --locale=C \
+  --template=template0 \
+  --owner=matrix \
+  matrix
+#+end_src
+
+3) Modifier la section =database= dans =homeserver.yaml= :
+
+#+begin_src yaml
+database:
+  name: psycopg2
+  args:
+    user: matrix
+    password: "VOTRE_MDP"
+    database: matrix
+    host: /var/run/postgresql
+#+end_src
+
+4) Vérifier pg_hba.conf (scram) et redémarrer Postgres si modifié :
+
+#+begin_src sh
+sudo systemctl restart postgresql
+#+end_src
+
+5) Redémarrer Synapse :
+
+#+begin_src sh
+sudo systemctl start matrix-synapse
+sudo systemctl status matrix-synapse --no-pager
+#+end_src
+
+*** Validation côté PostgreSQL
+
+#+begin_src sh
+sudo -u postgres psql matrix -c "\dt"
+#+end_src
+
+On doit voir *beaucoup* de tables : c’est bon signe (Synapse a initialisé son schéma).
+
+** Création d’utilisateurs
+
+*** Via clé partagée (CLI)
+
+Dans =homeserver.yaml= :
+
+#+begin_src yaml
+registration_shared_secret: "votre_cle_partagee"
+#+end_src
+
+Redémarrer :
+
+#+begin_src sh
+sudo systemctl restart matrix-synapse
+#+end_src
+
+Créer un utilisateur :
+
+#+begin_src sh
+register_new_matrix_user -c /etc/matrix-synapse/homeserver.yaml http://localhost:8008
+#+end_src
+
+*** Connexion via Element (client fourni)
+
+Client mis à disposition (selon consigne locale) :
+
+#+begin_example
+http://element.iutinfo.fr:8888/
+#+end_example
+
+On met comme homeserver (si tunnel 8008 exposé localement plus tard) :
+- =http://localhost:8008=
+ou si vous utilisez directement le nom du poste :
+- =http://machine-physique.iutinfo.fr:8008=
+
+** Activation de l’inscription publique (sans vérification)
+
+Dans =/etc/matrix-synapse/conf.d/registration.yaml= (recommandé) :
+
+#+begin_src sh
+sudo nano /etc/matrix-synapse/conf.d/registration.yaml
+#+end_src
+
+Contenu :
+
+#+begin_src yaml
+enable_registration: true
+enable_registration_without_verification: true
+#+end_src
+
+Redémarrage :
+
+#+begin_src sh
+sudo systemctl restart matrix-synapse
+#+end_src

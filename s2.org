@@ -1,3 +1,0 @@
-* PSQL
-
-Nous devons faire la requête via une connection TCP, 
