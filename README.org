@@ -426,14 +426,28 @@ Puis :
 register_new_matrix_user -k cle-partagee http://localhost:8008
 #+end_src
 
-Nous créons un utilisateur pour chaque membre de l'équipe.
+Nous créons un utilisateur pour chaque membre de l'équipe, l'installation est très intuitive.
 
 ** Connexion au serveur Matrix :
+
+En premier lieu, il faut modifier le fichier ~.ssh/config~ sur les machines physiques
+
+#+begin_src sh
+  Host synapse
+    HostName 10.42.143.1
+    User user
+    ProxyJump virt
+    # Redirection de port automatique
+    # Syntaxe : LocalForward [PortLocal] [HoteDistant:PortDistant]
+    LocalForward 8008 localhost:8008
+#+end_src
+
+On a modifié le LocalForward et le localhost.
 
 On utilise le client Element fourni:
 
 #+begin_example
-http://tp2.iutinfo.fr:8888/
+http://element.iutinfo.fr:8888/
 #+end_example
 
 On change l'URL du homeserver pour :
@@ -442,15 +456,13 @@ On change l'URL du homeserver pour :
 http://machine-physique.iutinfo.fr:8008
 #+end_example
 
-Chaque utilisateur se connecte depuis une machine physique différente.
-Ensuite, nous créons un salon et nous nous invitons mutuellement.
-
 ** Activation de l'enregistrement public
 
 Dans le fichier de configuration:
 
 #+begin_src yaml
 enable_registration: true
+enable_registration_without_verification: true
 #+end_src
 
 Puis :
@@ -461,6 +473,12 @@ systemctl restart matrix-synapse
 
 On teste la création de nouveaux utilisateurs depuis Element.
 
+Pour vérifier que l'user est crée :
+
+#+begin_src sh
+  sudo -u postgres psql matrix -c "SELECT name FROM users;"
+#+end_src
+
 * Semaine 4 - Installation et configuration de Element Web
 
 ** Element Web
@@ -468,19 +486,19 @@ On teste la création de nouveaux utilisateurs depuis Element.
 ***  Critères de sélection pour le serveur web
 Pour ce déploiement, nous pouvons utiliser ces critères principaux :
 
-| Critère                  | Description                                      |
-|---------------------------+-------------------------------------------------|
-| Performance sur fichiers statiques | Rapidité et efficacité pour servir HTML, CSS, JS |
-| Consommation de ressources | Mémoire et CPU utilisés                          |
-| Simplicité de configuration | Facilité pour mettre en place et maintenir le site |
-| Compatibilité HTTPS        | Capacité à ajouter un certificat SSL facilement |
-| Documentation et support   | Disponibilité de guides et d’exemples           |
+| Critère                            | Description                                        |
+|------------------------------------+----------------------------------------------------|
+| Performance sur fichiers statiques | Rapidité et efficacité pour servir HTML, CSS, JS   |
+| Consommation de ressources         | Mémoire et CPU utilisés                            |
+| Simplicité de configuration        | Facilité pour mettre en place et maintenir le site |
+| Compatibilité HTTPS                | Capacité à ajouter un certificat SSL facilement    |
+| Documentation et support           | Disponibilité de guides et d’exemples              |
 
 **** Évaluation des serveurs
-| Serveur | Performance statique | Ressources | Configuration | HTTPS | Documentation |
-|---------+--------------------+------------+---------------+-------+---------------|
-| Nginx   | Excellente          | Faible     | Simple        | Facile | Très bonne    |
-| Apache  | Bonne               | Moyenne    | Plus lourde   | Facile | Très bonne    |
+| Serveur | Performance statique | Ressources | Configuration | HTTPS  | Documentation |
+|---------+----------------------+------------+---------------+--------+---------------|
+| Nginx   | Excellente           | Faible     | Simple        | Facile | Très bonne    |
+| Apache  | Bonne                | Moyenne    | Plus lourde   | Facile | Très bonne    |
 
 ****  Conclusion
 Nginx est recommandé pour Element Web car il est plus rapide, plus léger et simple à configurer pour un site statique.
@@ -499,7 +517,7 @@ Créer un fichier de configuration, par exemple /etc/nginx/sites-available/eleme
 #+BEGIN_SRC nginx
 server {
     listen 8080;
-    server_name localhost;
+    server_name acajou26.iutinfo.fr:8008;
 
     root /var/www/element-web;
     index index.html;
@@ -518,13 +536,30 @@ sudo nginx -t
 sudo systemctl reload nginx
 #+END_SRC
 
-Placez les fichiers d’Element Web dans /var/www/element-web.
+Téléchargez Element Web et placez les fichiers correspondant dans /var/www/element-web.
+
+#+begin_src sh
+  cd /tmp
+  wget https://github.com/element-hq/element-web/releases/download/v1.12.7/element-v1.12.7.tar.gz
+  tar xzf element-v1.12.7.tar.gz -C /var/www/element-web/ --strip-components=1
+#+end_src
+
+Ensuite, modifier ~/var/www/element.web/config.json~
+
+#+begin_src sh
+  "base_url": "https://localhost:8008",
+  "server_name": "acajou26.iutinfo.fr:8008"
+#+end_src
 
 *** Redirection SSH pour accès depuis la machine physique
 Pour que le serveur sur la VM soit accessible sur le port 8080 de votre machine physique, utilisez le port forwarding SSH :
 
 #+BEGIN_SRC sh
-ssh -J prenom.nom.etu@dattier.iutinfo.fr -L 8080:10.42.143.1:8080 user@ip-vm
+Host element
+    HostName 10.42.143.4
+    User user
+    ProxyJump virt  
+    LocalForward 8080 localhost:8080
 #+END_SRC
 
 
@@ -565,7 +600,7 @@ Il offre le meilleur compromis entre performance, stabilité, simplicité de con
 Une nouvelle machine virtuelle est créée avec les paramètres suivants :
 
 - Nom : rproxy
-- Adresse IP : 10.42.xx.2
+- Adresse IP : 10.42.143.2
 - Accès SSH fonctionnel
 
 Cette machine sera le seul point d’entrée HTTP vers le serveur Matrix.
