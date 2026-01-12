@@ -2,14 +2,9 @@
 #+AUTHOR: Evan, Sewan, Jonas
 #+DATE: 2026
 
-* Semaine 3 – Installation et configuration de Synapse
+[[./README.org][Retour au sommaire]]
 
-Objectifs :
-- valider l’accès HTTP dans la VM,
-- rendre un service de la VM accessible depuis la machine physique via tunnel SSH,
-- installer Synapse,
-- configurer Synapse pour PostgreSQL,
-- créer les premiers utilisateurs et tester via un client.
+* Semaine 3 – Installation et configuration de Synapse
 
 ** Accès à un service HTTP sur la VM
 
@@ -42,7 +37,7 @@ La solution est de créer un *tunnel SSH* depuis la machine physique.
 
 *** Utilisation de l’option -L (port forwarding)
 
-Depuis la machine physique (si alias =vm= configuré) :
+Depuis la machine physique :
 
 #+begin_src sh
 ssh -L 9090:localhost:80 vm
@@ -79,21 +74,31 @@ ssh vm
 *** Installation du paquet Debian
 
 #+begin_src sh
-sudo apt install -y matrix-synapse-py3
+sudo apt install -y lsb-release wget apt-transport-https
+sudo wget -O /usr/share/keyrings/matrix-org-archive-keyring.gpg https://packages.matrix.org/debian/matrix-org-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/matrix-org-archive-keyring.gpg] https://packages.matrix.org/debian/ $(lsb_release -cs) main" |
+    sudo tee /etc/apt/sources.list.d/matrix-org.list
+sudo apt update
+sudo apt install matrix-synapse-py3
 #+end_src
 
-Pendant l’installation, on vous demande le =server_name= (nom logique Matrix).
-Exemple attendu dans la SAÉ (adapter à votre poste physique) :
+Pendant l’installation, on vous demande le =server_name=.
 
 #+begin_example
 machine-physique.iutinfo.fr:8008
+#+end_example
+
+Dans notre cas :
+
+#+begin_example
+acajou26.iutinfo.fr:8008
 #+end_example
 
 Logs principaux :
 
 - =/var/log/matrix-synapse/homeserver.log=
 
-*** Installer yamllint (utile pour éviter les erreurs YAML)
+*** Installer yamllint 
 
 #+begin_src sh
 sudo apt install -y yamllint
@@ -242,7 +247,7 @@ ou si vous utilisez directement le nom du poste :
 Dans =/etc/matrix-synapse/conf.d/registration.yaml= (recommandé) :
 
 #+begin_src sh
-sudo nano /etc/matrix-synapse/conf.d/registration.yaml
+sudo emacs /etc/matrix-synapse/conf.d/registration.yaml
 #+end_src
 
 Contenu :
@@ -380,10 +385,10 @@ listeners:
       - names: [client, federation]
 #+end_src
 
-*Pièges fréquents :*
+*Pièges fréquents (ce qui nous a fait perdre un bon moment pendant la
+ configuration) :*
 - écrire =ressources= au lieu de =resources=
 - casser l’indentation (Synapse ne démarre plus)
-- mettre =listeners:= puis des champs sans tiret (liste)
 
 Après modification :
 
@@ -406,15 +411,13 @@ trusted_key_servers: []
 
 Synapse utilise SQLite par défaut. On bascule sur PostgreSQL.
 
-*** (Option simple) repartir sur une base PostgreSQL neuve
-
 1) Stop Synapse :
 
 #+begin_src sh
 sudo systemctl stop matrix-synapse
 #+end_src
 
-2) (Re)créer la base proprement si nécessaire :
+2) Recréer la base proprement nécessaire :
 
 #+begin_src sh
 sudo -u postgres dropdb matrix || true
@@ -433,12 +436,12 @@ database:
   name: psycopg2
   args:
     user: matrix
-    password: "VOTRE_MDP"
+    password: pwd
     database: matrix
     host: /var/run/postgresql
 #+end_src
 
-4) Vérifier pg_hba.conf (scram) et redémarrer Postgres si modifié :
+4) Vérifier pg_hba.conf (scram ([[./semaine2.org][Voir semaine 2]]) et redémarrer Postgres si modifié :
 
 #+begin_src sh
 sudo systemctl restart postgresql
@@ -447,7 +450,7 @@ sudo systemctl restart postgresql
 5) Redémarrer Synapse :
 
 #+begin_src sh
-sudo systemctl start matrix-synapse
+sudo systemctl restart matrix-synapse
 sudo systemctl status matrix-synapse --no-pager
 #+end_src
 
@@ -481,25 +484,22 @@ Créer un utilisateur :
 register_new_matrix_user -c /etc/matrix-synapse/homeserver.yaml http://localhost:8008
 #+end_src
 
+L'installation via terminal est ensuite très intuitive.
+
 *** Connexion via Element (client fourni)
 
-Client mis à disposition (selon consigne locale) :
+Client mis à disposition :
 
 #+begin_example
 http://element.iutinfo.fr:8888/
 #+end_example
 
-On met comme homeserver (si tunnel 8008 exposé localement plus tard) :
-- =http://localhost:8008=
-ou si vous utilisez directement le nom du poste :
-- =http://machine-physique.iutinfo.fr:8008=
-
 ** Activation de l’inscription publique (sans vérification)
 
-Dans =/etc/matrix-synapse/conf.d/registration.yaml= (recommandé) :
+Dans =/etc/matrix-synapse/conf.d/registration.yaml= :
 
 #+begin_src sh
-sudo nano /etc/matrix-synapse/conf.d/registration.yaml
+sudo emacs /etc/matrix-synapse/conf.d/registration.yaml
 #+end_src
 
 Contenu :
@@ -509,8 +509,11 @@ enable_registration: true
 enable_registration_without_verification: true
 #+end_src
 
+Il est important d'avoir =enable_registration_without_verification=,
+sinon ça ne marche pas.
+
 Redémarrage :
 
 #+begin_src sh
-sudo systemctl restart matrix-synapse
+  sudo systemctl restart matrix-synapse
 #+end_src

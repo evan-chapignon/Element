@@ -2,14 +2,9 @@
 #+AUTHOR: Evan, Sewan, Jonas
 #+DATE: 2026
 
-* Semaine 2 – Fin de configuration et mise en place d’un premier service
+[[./README.org][Retour au sommaire]]
 
-Objectifs :
-- finaliser la configuration système (hostname, sudo),
-- installer PostgreSQL,
-- créer une base et un utilisateur dédiés,
-- valider par des tests simples (création table / insert / select),
-- préparer le terrain pour Synapse.
+* Semaine 2 – Fin de configuration et mise en place d’un premier service
 
 ** Dernières configurations sur la machine
 
@@ -26,25 +21,17 @@ Mettre à jour =/etc/hosts= (ligne locale associée au hostname).
 On édite :
 
 #+begin_src sh
-nano /etc/hosts
+emacs /etc/hosts
 #+end_src
-
-Exemple (adapter selon le fichier) :
 
 #+begin_example
 127.0.0.1       localhost
 127.0.1.1       matrix
 #+end_example
 
-Redémarrage conseillé :
-
-#+begin_src sh
-reboot
-#+end_src
-
 *** Installation et configuration de sudo
 
-Si l’utilisateur =user= n’a pas sudo :
+Pour installer sudo, il est important d'être connecté en root
 
 #+begin_src sh
 su -
@@ -52,12 +39,6 @@ apt update
 apt install -y sudo
 usermod -aG sudo user
 exit
-#+end_src
-
-Se déconnecter/reconnecter pour appliquer le groupe, puis test :
-
-#+begin_src sh
-sudo whoami
 #+end_src
 
 Résultat attendu : =root=
@@ -100,8 +81,6 @@ sudo -u postgres createdb \
 
 ** Tests de fonctionnement PostgreSQL
 
-Pour vérifier rapidement que l’utilisateur et la base fonctionnent, on force une connexion TCP (pas seulement socket).
-
 *** Connexion à la base
 
 #+begin_src sh
@@ -131,28 +110,24 @@ DROP TABLE test;
 
 ** Problème classique : authentification “peer”
 
-Erreur typique plus tard avec Synapse :
+Erreur avec Synapse :
 
 #+begin_example
 FATAL:  authentification peer échouée pour l'utilisateur « matrix »
 #+end_example
 
-*Pourquoi ?*
+*La cause ?*
 Le mode =peer= exige que l’utilisateur Unix et l’utilisateur PostgreSQL aient le même nom. Or Synapse tourne via un service système, pas en tant que l’utilisateur Unix =matrix=.
 
 *Solution :* remplacer =peer= par une auth par mot de passe (scram).
 
 *** Modifier pg_hba.conf
 
-Chemin typique (adapter version) :
-
 #+begin_src sh
-sudo nano /etc/postgresql/15/main/pg_hba.conf
+sudo emacs /etc/postgresql/15/main/pg_hba.conf
 #+end_src
 
 Chercher la ligne correspondant à l’utilisateur =matrix= et remplacer =peer= par =scram-sha-256=.
-
-Exemple (ligne dédiée) :
 
 #+begin_src conf
 local   matrix          matrix                               scram-sha-256

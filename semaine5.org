@@ -2,23 +2,9 @@
 #+AUTHOR: Evan, Sewan, Jonas
 #+DATE: 2026
 
+[[./README.org][Retour au sommaire]]
+
 * Semaine 5 – Migration vers l’architecture finale (tunnels + séparation claire)
-
-Objectifs :
-- consolider l’architecture finale demandée,
-- documenter clairement les flux réseau,
-- fiabiliser les accès (tunnels persistants + noms d’hôtes),
-- vérifier le bon fonctionnement (nginx, synapse, element, postgres),
-- s’assurer que rien n’est exposé “par accident”.
-
-** Motivations
-
-Après les semaines précédentes, on dispose d’un déploiement fonctionnel.
-Cependant, on veut une architecture :
-- plus lisible,
-- plus proche d’un déploiement réel,
-- où la machine physique n’expose pas directement les services internes,
-- et où un point d’entrée contrôlé existe (=rproxy=).
 
 ** Description de l’architecture finale
 

@@ -2,15 +2,9 @@
 #+AUTHOR: Evan, Sewan, Jonas
 #+DATE: 2026
 
-* Semaine 1 – Présentation générale et mise en place
+[[./README.org][Retour au sommaire]]
 
-L’objectif de cette semaine est d’obtenir un environnement stable et reproductible :
-- accès au serveur de virtualisation (=dattier=),
-- mise en place d’une authentification SSH par clé,
-- création d’une VM (=matrix=),
-- configuration réseau statique,
-- installation des outils de base,
-- configuration d’accès simplifiée depuis la machine physique (ProxyJump / alias).
+* Semaine 1 – Présentation générale et mise en place
 
 ** Connexion au serveur
 
@@ -35,7 +29,8 @@ ssh -X prenom.nom.etu@dattier.iutinfo.fr
 #+end_src
 
 *Pourquoi l’option ~-X~ ?*
-Elle active le *X11 forwarding*. Sur ce TP, c’est utile notamment pour les outils qui ouvrent une fenêtre (ex: console graphique de VM via =vmiut console= selon les postes).
+Elle active le *X11 forwarding*. Sur ce TP, c’est utile notamment pour
+la console, même si nous préférons le ssh simple.
 
 *** Méthode 2 : avec une clé SSH (recommandé)
 
@@ -110,24 +105,22 @@ vmiut lister
 vmiut console matrix
 #+end_example
 
-Identifiants par défaut (souvent) :
+Identifiants par défaut :
 - root / root
 
-Si la console ne s’ouvre pas (erreur X11), se reconnecter à dattier avec ~ssh -X~.
+** Configuration du réseau 
 
-** Configuration du réseau (IP statique)
-
-Par défaut, l’IP peut être dynamique. On fixe une IP statique pour éviter que tout casse à chaque redémarrage.
+On fixe une IP statique pour éviter que tout casse à chaque redémarrage.
 
 Sur la VM (=matrix=), éditer :
 
 - =/etc/network/interfaces=
 
 #+begin_src sh
-nano /etc/network/interfaces
+vi /etc/network/interfaces
 #+end_src
 
-Exemple de configuration (adapter le =xx= du groupe) :
+Exemple de configuration : 
 
 #+begin_src conf
 auto lo
@@ -138,36 +131,23 @@ iface enp0s3 inet static
     address 10.42.xx.1/16
     gateway 10.42.0.1
     dns-nameservers 10.42.0.1
-    pre-up /usr/bin/sleep 5
 #+end_src
 
-*Remarque :* le =pre-up sleep 5= évite certains soucis au démarrage (interface pas prête).
-
-*** DNS (si nécessaire)
-
-Selon l’image Debian, =/etc/resolv.conf= peut être écrasé. Si besoin, définir au minimum :
-
-#+begin_src conf
-nameserver 10.42.0.1
-#+end_src
+Note : les adresses sont évidemment à changer selon l'IP utilisée et
+le masque de sous réseau. Pour le reste des procédures, nous
+utiliserons cette IP.
 
 *** Appliquer les changements
 
 Sur la VM :
 
 #+begin_src sh
-ifdown enp0s3 || true
+ifdown enp0s3
 ifup enp0s3
 ip a
 ip route
 ping -c 2 10.42.0.1
 ping -c 2 1.1.1.1
-#+end_src
-
-Si =ifdown= répond “not configured”, ce n’est pas bloquant : on peut faire :
-
-#+begin_src sh
-systemctl restart networking
 #+end_src
 
 ** Gestion des paquets (outils de base)
@@ -177,10 +157,11 @@ Sur la VM :
 #+begin_src sh
 apt update
 apt full-upgrade -y
-apt install -y tree less rsync curl vim
+apt install -y tree less rsync curl emacs
 #+end_src
 
-(=vim= peut être remplacé par =emacs= selon vos habitudes)
+(remplacez emacs par vim si vous préférez un une expérience moins
+agréable ;))
 
 ** Finalité : simplifier les connexions (machine physique)
 
@@ -221,12 +202,4 @@ Dans =~/.bashrc= ou équivalent :
 #+begin_src sh
 alias virt='ssh virt'
 alias vm='ssh vm'
-#+end_src
-
-** Fin de séance : arrêt propre
-
-Sur =dattier= :
-
-#+begin_src sh
-vmiut arreter matrix
 #+end_src

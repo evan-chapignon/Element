@@ -2,13 +2,9 @@
 #+AUTHOR: Evan, Sewan, Jonas
 #+DATE: 2026
 
-* Semaine 4 – Installation et configuration d’Element Web + Reverse Proxy
+[[./README.org][Retour au sommaire]]
 
-Objectifs :
-- déployer Element Web (client web) sur un serveur HTTP,
-- ajouter une VM =rproxy=,
-- configurer un reverse proxy (HTTP en clair) vers Synapse,
-- modifier les redirections SSH : plus d’accès direct au port 8008 depuis la machine physique, uniquement via =rproxy=.
+* Semaine 4 – Installation et configuration d’Element Web + Reverse Proxy
 
 ** Element Web
 
@@ -16,21 +12,21 @@ Element Web est une application statique (HTML/JS/CSS). Le navigateur téléchar
 
 *** Critères de choix du serveur web
 
-| Critère | Attendu |
-|---+---|
+| Critère                        | Attendu                        |
+|--------------------------------+--------------------------------|
 | Performance fichiers statiques | rapide pour servir HTML/CSS/JS |
-| Ressources | léger (VM) |
-| Configuration | simple |
-| HTTPS | ajout TLS plus tard |
-| Documentation | facile à trouver |
+| Ressources                     | léger (VM)                     |
+| Configuration                  | simple                         |
+| HTTPS                          | ajout TLS plus tard            |
+| Documentation                  | facile à trouver               |
 
 Comparaison rapide :
 
-| Serveur | Points forts | Points faibles |
-|---+---+---|
-| Nginx | léger, performant, simple | moins “modulaire” |
-| Apache | très flexible | plus lourd |
-| Caddy | TLS facile | moins standard en TP |
+| Serveur | Points forts              | Points faibles       |
+|---------+---------------------------+----------------------|
+| Nginx   | léger, performant, simple | moins “modulaire”    |
+| Apache  | très flexible             | plus lourd           |
+| Caddy   | TLS facile                | moins standard en TP |
 
 *Choix retenu :* Nginx.
 
@@ -68,12 +64,18 @@ ls -la /var/www/element-web | head
 
 On doit voir : =index.html=, =assets/=, =config.json= (ou =config.sample.json=).
 
+Si tel est le cas :
+
+#+begin_example
+cp config.sample.json config.json
+#+end_example
+
 *** Configuration Nginx (Element sur le port 8080)
 
 Créer le vhost :
 
 #+begin_src sh
-sudo nano /etc/nginx/sites-available/element-web
+sudo emacs /etc/nginx/sites-available/element-web
 #+end_src
 
 Configuration :
@@ -102,20 +104,10 @@ sudo systemctl reload nginx
 
 *** Configurer Element (config.json)
 
-Si =config.sample.json= existe :
-
 #+begin_src sh
 cd /var/www/element-web
-sudo cp config.sample.json config.json
-sudo nano config.json
+sudo emacs config.json
 #+end_src
-
-Configurer au minimum :
-
-- =base_url= : URL que le navigateur utilisera pour joindre Synapse
-- =server_name= : nom logique Matrix (celui de Synapse)
-
-Exemple (avant reverse proxy) :
 
 #+begin_src json
 "m.homeserver": {
@@ -184,7 +176,7 @@ ping -c 2 10.42.xx.1
 
 *** SSH vers rproxy
 
-Depuis =dattier= (ou machine physique via ProxyJump), déployer la clé :
+Depuis =dattier=, déployer la clé :
 
 #+begin_src sh
 ssh-copy-id user@10.42.xx.2
@@ -210,7 +202,7 @@ systemctl status nginx --no-pager
 Créer le site :
 
 #+begin_src sh
-sudo nano /etc/nginx/sites-available/matrix-rproxy
+sudo emacs /etc/nginx/sites-available/matrix-rproxy
 #+end_src
 
 Configuration :
@@ -249,9 +241,6 @@ curl http://localhost/_matrix/client/versions
 #+end_src
 
 *** Modifier les tunnels SSH : accès via rproxy uniquement
-
-Consigne : ne plus exposer Synapse directement en local sur :8008.
-On remplace le tunnel vers Synapse par un tunnel vers rproxy:80.
 
 Dans =~/.ssh/config= sur la machine physique :
 
