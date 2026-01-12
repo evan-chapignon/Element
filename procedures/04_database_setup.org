@@ -1,0 +1,20 @@
+#+TITLE: Procédure : Installation de PostgreSQL
+
+* Installation
+  #+begin_src sh
+  apt install postgresql
+  systemctl enable --now postgresql
+  #+end_src
+
+* Configuration de la base de données
+  Créer l'utilisateur et la base pour Matrix :
+  #+begin_src sh
+  sudo -u postgres createuser --pwprompt matrix
+  sudo -u postgres createdb --owner=matrix matrix
+  #+end_src
+
+* Test de fonctionnement
+  #+begin_src sh
+  psql -h localhost -U matrix -d matrix
+  #+end_src
+  Dans l'invite psql, tester des requêtes ou exécuter un fichier avec ~\i test.sql~.

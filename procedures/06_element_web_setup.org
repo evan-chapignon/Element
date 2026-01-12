@@ -1,0 +1,30 @@
+#+TITLE: Procédure : Installation de Element Web
+
+* Installation Nginx
+  #+begin_src sh
+  sudo apt install nginx -y
+  #+end_src
+
+* Configuration du site
+  Créer ~/etc/nginx/sites-available/element-web~ :
+  #+begin_src nginx
+  server {
+      listen 8080;
+      server_name localhost;
+      root /var/www/element-web;
+      index index.html;
+      location / {
+          try_files $uri $uri/ =404;
+      }
+  }
+  #+end_src
+
+* Activation
+  #+begin_src sh
+  sudo ln -s /etc/nginx/sites-available/element-web /etc/nginx/sites-enabled/
+  sudo nginx -t
+  sudo systemctl reload nginx
+  #+end_src
+
+* Déploiement
+  Placer les fichiers d'Element Web dans ~/var/www/element-web~.

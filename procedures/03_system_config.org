@@ -1,0 +1,13 @@
+#+TITLE: Procédure : Configuration Système
+
+* Nom d'hôte (Hostname)
+  Modifier le nom de la machine :
+  #+begin_src sh
+  echo matrix > /etc/hostname
+  #+end_src
+
+* Fichier Hosts
+  Modifier ~/etc/hosts~ pour associer l'IP au nom d'hôte (2ème ligne) :
+  #+begin_src text
+  127.0.0.1 matrix
+  #+end_src
