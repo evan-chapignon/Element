@@ -272,16 +272,18 @@ Pour rendre ce service accessible, il faut créer un tunnel SSH entre la machine
 
 *** Mise en place du tunnel SSH
 
-Après lecture du manuel ~man ssh ~, on peut utiliser l'option ~-L~:
+Après lecture du manuel ~man ssh~, on peut utiliser l'option ~-L~:
 
 #+begin_src sh
-ssh -J prenom.nom.etu@dattier.iutinfo.fr -L 8080:10.42.143.1:80 user@ip-vm
+ssh -J prenom.nom.etu@dattier.iutinfo.fr -L 9090:10.42.143.1:80 user@ip-vm
 #+end_src
 
 Ainsi, accéder à :
 
 #+begin_example
 http://machine-physique.iutinfo.fr:9090
+
+# ou simplement http://localhost:9090
 #+end_example
 
 redirige vers nginx dans la VM.
@@ -295,7 +297,7 @@ Host vm-matrix
 HostName ip-vm
 User user
 ProxyJump prenom.nom.etu@dattier.iutinfo.fr
-LocalForward 9090 10.42.143.1:80
+LocalForward 0.0.0.0:9090 ip-wm:80
 #end_src
 
 Cette commande suffira alors :
@@ -387,19 +389,28 @@ database: matrix
 host: /var/run/postgresql
 #+end_src
 
+Afin de permettre à Synapse de s’authentifier auprès de PostgreSQL, nous avons modifié le fichier ~pg_hba.conf~ pour remplacer l’authentification de type
+peer par une authentification par mot de passe (scram-sha-256) pour l’utilisateur matrix, le service Synapse ne s’exécutant pas sous un utilisateur
+Unix du même nom.
+
+#+begin_src sh
+  local  matrix  matrix  scram-sha-256
+#+end_src
+
 Puis redémarrage :
 
 #+begin_src sh
-systemctl restart matrix-synapse
+  systemctl restart postgresql
+  systemctl restart matrix-synapse
 #+end_src
 
 En se connectant a psql:
 
 #+begin_src sh
-sudo -u postgres psql matrix
+  sudo -u postgres psql matrix
 #+end_src
 
-On vérifie que plusieurs tables ont été créées -> la base Postgres est correctement utilisée.
+On vérifie que plusieurs tables ont été créées -> ~\dt~, la base Postgres est correctement utilisée.
 
 ** Création d'utilisateurs
 
@@ -656,7 +667,8 @@ L'architecture finale repose sur le principe suivant :
 - La machine virtuelle héberge les services applicatifs Synapse, PostgreSQL, nginx
 - L'accès aux services de la VM se fait exclusivement via des tunnels SSH depuis la machine physique
 
-Les flux réseau sont organisés comme suit; le navigateur de la machine physique accède aux services HTTP, les ports sont redirigés localement grâce à SSH, et aucun service de la VM n'est ainsi exposé directement sur le réseau de l'IUT.
+Les flux réseau sont organisés comme suit; le navigateur de la machine physique accède aux services HTTP, les ports sont redirigés localement grâce à
+SSH, et aucun service de la VM n'est ainsi exposé directement sur le réseau de l'IUT.
 
 Cette organisation correspond au schéma fourni dans le sujet.
 
@@ -697,4 +709,5 @@ Les services fonctionnent de manière identique à l'architecture précédente, 
 
 ** Conclusion de la migration
 
-La migration vers l'architecture finale permet d'obtenir un déploiement plus proche d'un cas réel, tout en respectant les contraintes imposées par l'environnement de TP.
+La migration vers l'architecture finale permet d'obtenir un déploiement plus proche d'un cas réel, tout en respectant les contraintes imposées par
+l'environnement de TP.
